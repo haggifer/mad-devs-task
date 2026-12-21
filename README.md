@@ -117,7 +117,9 @@ Sizes come from the font size and the layout, not from the screen. A cell never 
 - **Row height** is measured in JavaScript (`client/hooks/useSlotHeight.ts`), the one visual job not done in CSS:
   EventCalendar positions bookings in pixels from its numeric `slotHeight` option, so CSS cannot stretch its rows.
   A `ResizeObserver` on the grid's container recomputes it.
-- **On phones** the toolbar shrinks to two rows, and the demo switch and the «Новая бронь» button get short labels.
+- **On screens 576px wide and narrower** the month buttons, the date picker and the today button share the full width,
+  the demo switch is left to the booking form, and «Новая бронь» becomes a round floating button in the bottom-right
+  corner.
 - Where the screen is shorter than nine minimum rows (a phone held sideways), the minimum wins and the page scrolls
   vertically.
 

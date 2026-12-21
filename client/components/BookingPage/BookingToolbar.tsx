@@ -37,7 +37,7 @@ export function BookingToolbar({ selectedDate, today, onDateChange, onMonthChang
 
     return (
         <div className="d-flex flex-wrap align-items-center gap-2">
-            <div className="d-flex align-items-center gap-1">
+            <div className={styles.dateNav}>
                 <Button
                     className={styles.monthButton}
                     icon={<LeftOutlined />}
@@ -67,10 +67,18 @@ export function BookingToolbar({ selectedDate, today, onDateChange, onMonthChang
                     <MonthLabel date={nextMonth} />
                 </Button>
             </div>
-            <div className="d-flex align-items-center gap-2 ms-auto">
-                <ConflictSwitch isCompact />
-                <Button type="primary" icon={<PlusOutlined />} aria-label="Новая бронь" onClick={onCreate}>
-                    <span className="d-none d-sm-inline">Новая бронь</span>
+            <div className={styles.actions}>
+                <span className={styles.conflictSwitch}>
+                    <ConflictSwitch />
+                </span>
+                <Button
+                    className={styles.createButton}
+                    type="primary"
+                    icon={<PlusOutlined />}
+                    aria-label="Новая бронь"
+                    onClick={onCreate}
+                >
+                    <span className={styles.createLabel}>Новая бронь</span>
                 </Button>
             </div>
         </div>

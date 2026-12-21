@@ -2,11 +2,7 @@ import { useDemoStore } from '@/client/contexts/stores/demoStore'
 import { Switch } from 'antd'
 import { useId } from 'react'
 
-interface IProps {
-    isCompact?: boolean
-}
-
-export function ConflictSwitch({ isCompact = false }: IProps) {
+export function ConflictSwitch() {
     const isConflictForced = useDemoStore((state) => state.isConflictForced)
     const setIsConflictForced = useDemoStore((state) => state.setIsConflictForced)
     const labelId = useId()
@@ -14,16 +10,7 @@ export function ConflictSwitch({ isCompact = false }: IProps) {
     return (
         <span className="d-inline-flex align-items-center gap-2">
             <Switch size="small" checked={isConflictForced} onChange={setIsConflictForced} aria-labelledby={labelId} />
-            <span id={labelId}>
-                {isCompact ? (
-                    <>
-                        <span className="d-none d-sm-inline">Имитировать конфликт</span>
-                        <span className="d-sm-none">Конфликт</span>
-                    </>
-                ) : (
-                    'Имитировать конфликт'
-                )}
-            </span>
+            <span id={labelId}>Имитировать конфликт</span>
         </span>
     )
 }
