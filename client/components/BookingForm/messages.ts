@@ -25,6 +25,8 @@ export const VIOLATION_MESSAGES: Record<RuleViolation, string> = {
 const SUGGESTION_DATE_FORMAT = new Intl.DateTimeFormat('ru', { weekday: 'short', day: 'numeric', month: 'long' })
 const SUGGESTION_BUTTON_DATE_FORMAT = new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'long' })
 
+const NETWORK_ERROR_MESSAGE = 'Нет связи с сервером. Проверьте подключение и попробуйте ещё раз.'
+
 const formatDate = (format: Intl.DateTimeFormat, date: string) => format.format(new Date(`${date}T00:00:00`))
 
 export const getViolationMessage = (value: string) =>
@@ -46,8 +48,19 @@ export const getSaveErrorMessage = (error: ApiError) => {
         case ApiErrorKind.Validation:
             return 'Бронь не соответствует правилам. Проверьте поля формы.'
         case ApiErrorKind.Network:
-            return 'Нет связи с сервером. Проверьте подключение и попробуйте ещё раз.'
+            return NETWORK_ERROR_MESSAGE
         default:
             return 'Не удалось сохранить бронь. Попробуйте ещё раз.'
+    }
+}
+
+export const getDeleteErrorMessage = (error: ApiError) => {
+    switch (error.kind) {
+        case ApiErrorKind.Validation:
+            return 'Завершённую бронь нельзя удалить.'
+        case ApiErrorKind.Network:
+            return NETWORK_ERROR_MESSAGE
+        default:
+            return 'Не удалось удалить бронь. Попробуйте ещё раз.'
     }
 }

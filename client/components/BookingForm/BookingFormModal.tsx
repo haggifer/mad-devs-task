@@ -1,7 +1,12 @@
 'use client'
 
 import { ApiErrorKind, toApiError, type ApiError } from '@/client/api/api-error'
-import { getSaveErrorMessage, getSuggestionLabel, getViolationMessage } from '@/client/components/BookingForm/messages'
+import {
+    getDeleteErrorMessage,
+    getSaveErrorMessage,
+    getSuggestionLabel,
+    getViolationMessage,
+} from '@/client/components/BookingForm/messages'
 import { useStyles } from '@/client/components/BookingForm/styles'
 import {
     END_DISABLED_TIME,
@@ -46,6 +51,13 @@ const TIME_PICKER_PROPS = {
     allowClear: false,
 } as const
 
+type ServerOperation = 'save' | 'delete'
+
+interface ServerError {
+    error: ApiError
+    operation: ServerOperation
+}
+
 const applyViolations = (error: ApiError, setError: UseFormSetError<BookingFormValues>) => {
     for (const violation of error.violations) {
         setError(getViolationField(violation), { message: violation })
@@ -57,7 +69,9 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
     const { styles, cx } = useStyles()
     const formId = useId()
     const [mode, setMode] = useState(request.mode)
-    const [serverError, setServerError] = useState<ApiError | null>(request.error ?? null)
+    const [serverError, setServerError] = useState<ServerError | null>(
+        request.error ? { error: request.error, operation: 'save' } : null,
+    )
 
     const { createMutation, updateMutation, deleteMutation } = useBookingMutations()
 
@@ -89,6 +103,7 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
     const handleScheduleChange = (value: string, onChange: (value: string) => void) => {
         onChange(value)
         revalidateSchedule()
+        setServerError(null)
     }
 
     const handleApplySuggestion = (suggestion: TimeSuggestion) => {
@@ -110,7 +125,7 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
         const apiError = toApiError(error)
 
         applyViolations(apiError, setError)
-        setServerError(apiError)
+        setServerError({ error: apiError, operation: 'save' })
     }
 
     const handleValidSubmit = async (input: BookingInput) => {
@@ -140,11 +155,24 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
             notification.success({ title: 'Бронь удалена' })
             onClose()
         } catch (error) {
-            setServerError(toApiError(error))
+            const apiError = toApiError(error)
+
+            if (apiError.kind === ApiErrorKind.NotFound) {
+                notification.info({ title: 'Бронь уже удалили' })
+                onClose()
+
+                return
+            }
+
+            setServerError({ error: apiError, operation: 'delete' })
         }
     }
 
-    const renderErrorAction = (error: ApiError) => {
+    const renderErrorAction = ({ error, operation }: ServerError) => {
+        if (operation === 'delete') {
+            return null
+        }
+
         if (error.kind === ApiErrorKind.Conflict && error.suggestion) {
             const suggestion = error.suggestion
 
@@ -187,7 +215,7 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
                   </Popconfirm>,
               ]
             : []),
-        <Button key="cancel" onClick={onClose}>
+        <Button key="cancel" disabled={isPending} onClick={onClose}>
             Отмена
         </Button>,
         <Button
@@ -203,7 +231,15 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
     ]
 
     return (
-        <Modal open title={TITLES[mode]} footer={footer} onCancel={onClose}>
+        <Modal
+            open
+            title={TITLES[mode]}
+            footer={footer}
+            closable={!isPending}
+            keyboard={!isPending}
+            mask={{ closable: !isPending }}
+            onCancel={onClose}
+        >
             <Form layout="vertical" component={false}>
                 <form id={formId} noValidate onSubmit={handleSubmit(handleValidSubmit)}>
                     {serverError ? (
@@ -211,7 +247,11 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
                             className="mb-3"
                             type="error"
                             role="alert"
-                            title={getSaveErrorMessage(serverError)}
+                            title={
+                                serverError.operation === 'delete'
+                                    ? getDeleteErrorMessage(serverError.error)
+                                    : getSaveErrorMessage(serverError.error)
+                            }
                             action={renderErrorAction(serverError)}
                         />
                     ) : null}

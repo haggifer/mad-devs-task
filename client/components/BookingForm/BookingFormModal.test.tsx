@@ -9,8 +9,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const NOW: LocalDateTime = { date: '2026-12-21', minutes: 600 }
 const EXISTING: Booking = { id: 'tue', date: '2026-12-22', start: '10:00', end: '11:00', title: 'Sync' }
+const FINISHED: Booking = { id: 'old', date: '2026-12-18', start: '09:00', end: '10:00' }
 
-setupMockApi({ seed: [EXISTING], now: NOW })
+setupMockApi({ seed: [EXISTING, FINISHED], now: NOW })
 
 const renderForm = (request: Omit<BookingFormRequest, 'key'>, bookings: Booking[] = []) => {
     const onClose = vi.fn()
@@ -81,6 +82,19 @@ describe('BookingFormModal', () => {
         expect(onClose).not.toHaveBeenCalled()
     })
 
+    it('clears the server error once the schedule changes', async () => {
+        const { user } = renderForm({
+            mode: 'create',
+            values: { date: '2026-12-22', start: '10:30', end: '11:30', title: '' },
+        })
+
+        await user.click(screen.getByRole('button', { name: 'Сохранить' }))
+        await screen.findByRole('alert')
+        await user.click(screen.getByRole('button', { name: 'Окончание: на 15 минут позже' }))
+
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
+
     it('rejects the save while the conflict is forced and saves once it is off', async () => {
         useDemoStore.setState({ isConflictForced: true })
         const { user, onClose } = renderForm({
@@ -146,11 +160,35 @@ describe('BookingFormModal', () => {
     })
 
     it('refuses to save a booking that has already finished', async () => {
-        const finished: Booking = { id: 'old', date: '2026-12-18', start: '09:00', end: '10:00' }
-
-        renderForm({ mode: 'edit', values: { ...finished, title: '' }, original: finished })
+        renderForm({ mode: 'edit', values: { ...FINISHED, title: '' }, original: FINISHED })
 
         expect(await screen.findByText('Завершённую бронь нельзя изменить')).toBeInTheDocument()
         expect(screen.getByRole('button', { name: 'Сохранить' })).toBeDisabled()
+    })
+
+    it('closes when the booking to delete is already gone', async () => {
+        const deleted: Booking = { id: 'gone', date: '2026-12-23', start: '09:00', end: '10:00' }
+        const { user, onClose } = renderForm({
+            mode: 'edit',
+            values: { ...deleted, title: '' },
+            original: deleted,
+        })
+
+        await user.click(screen.getByRole('button', { name: 'Удалить' }))
+        await user.click(screen.getAllByRole('button', { name: 'Удалить' }).at(-1)!)
+
+        await vi.waitFor(() => expect(onClose).toHaveBeenCalled())
+    })
+
+    it('explains why a finished booking cannot be deleted, without save actions', async () => {
+        const { user, onClose } = renderForm({ mode: 'edit', values: { ...FINISHED, title: '' }, original: FINISHED })
+
+        await user.click(screen.getByRole('button', { name: 'Удалить' }))
+        await user.click(screen.getAllByRole('button', { name: 'Удалить' }).at(-1)!)
+        const alert = await screen.findByRole('alert')
+
+        expect(alert).toHaveTextContent('Завершённую бронь нельзя удалить.')
+        expect(within(alert).queryByRole('button')).not.toBeInTheDocument()
+        expect(onClose).not.toHaveBeenCalled()
     })
 })
