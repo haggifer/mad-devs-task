@@ -122,7 +122,7 @@ Sizes come from the font size and the layout, not from the screen. A cell never 
 
 ### Interactions
 
-- **Hovering an empty slot** with a mouse shows a light grey line, fading in over 0.15 s, where a click would start the
+- **Hovering an empty slot** with a mouse shows a thin light grey line where a click would start the
   booking. It appears
   only on bookable time and disappears over bookings. It is pure CSS: every bookable day gets a background event
   holding a column of 15-minute slot elements, each drawing the line on `:hover`. The same slot elements take the
@@ -175,10 +175,10 @@ with the page in frames of each viewport's size, less the browser's own toolbars
 | Device                     | Viewport (CSS px) | Row height per hour |
 | -------------------------- | ----------------- | ------------------- |
 | Full HD monitor            | 1920 × 1080       | 80 px (maximum)     |
-| Laptop                     | 1366 × 768        | 60 px               |
+| Laptop                     | 1366 × 768        | 58 px               |
 | 10" tablet (iPad 10th gen) | 820 × 1180        | 80 px (maximum)     |
-| 7" tablet                  | 600 × 960         | 80 px (maximum)     |
-| Current iPhone (iPhone 17) | 402 × 874         | 66 px               |
+| 7" tablet                  | 600 × 960         | 78 px               |
+| Current iPhone (iPhone 17) | 402 × 874         | 64 px               |
 | iPhone SE                  | 375 × 667         | 44 px (minimum)     |
 
 ## Business rules and design decisions
