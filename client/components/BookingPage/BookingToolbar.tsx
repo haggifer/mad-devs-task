@@ -1,4 +1,5 @@
 import { ConflictSwitch } from '@/client/components/ConflictSwitch'
+import { getMonthStart } from '@/shared/time'
 import { LeftOutlined, PlusOutlined, RightOutlined } from '@ant-design/icons'
 import { Button, DatePicker, Typography } from 'antd'
 import dayjs from 'dayjs'
@@ -13,24 +14,48 @@ interface IProps {
 }
 
 const DATE_FORMAT = 'YYYY-MM-DD'
-const MONTH_FORMAT = new Intl.DateTimeFormat('ru', { month: 'long', year: 'numeric' })
+const MONTH_YEAR_FORMAT = new Intl.DateTimeFormat('ru', { month: 'long', year: 'numeric' })
+const MONTH_FORMAT = new Intl.DateTimeFormat('ru', { month: 'long' })
+const SHORT_MONTH_FORMAT = new Intl.DateTimeFormat('ru', { month: 'short' })
 
-const formatMonth = (date: string) => {
-    const label = MONTH_FORMAT.format(new Date(`${date}T00:00:00`))
+const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
-    return label.charAt(0).toUpperCase() + label.slice(1)
-}
+const formatWith = (format: Intl.DateTimeFormat, date: string) =>
+    capitalize(format.format(new Date(`${date}T00:00:00`)))
+
+const MonthLabel = ({ date }: { date: string }) => (
+    <>
+        <span className="d-none d-md-inline">{formatWith(MONTH_FORMAT, date)}</span>
+        <span className="d-md-none">{formatWith(SHORT_MONTH_FORMAT, date)}</span>
+    </>
+)
 
 export function BookingToolbar({ selectedDate, today, isEmpty, onDateChange, onMonthChange, onCreate }: IProps) {
+    const previousMonth = getMonthStart(selectedDate, -1)
+    const nextMonth = getMonthStart(selectedDate, 1)
+
     return (
         <div className="d-flex flex-wrap align-items-center gap-2">
             <div className="d-flex align-items-center gap-1">
-                <Button icon={<LeftOutlined />} aria-label="Предыдущий месяц" onClick={() => onMonthChange(-1)} />
-                <Button icon={<RightOutlined />} aria-label="Следующий месяц" onClick={() => onMonthChange(1)} />
+                <Button
+                    icon={<LeftOutlined />}
+                    aria-label={`Предыдущий месяц: ${formatWith(MONTH_FORMAT, previousMonth)}`}
+                    onClick={() => onMonthChange(-1)}
+                >
+                    <MonthLabel date={previousMonth} />
+                </Button>
+                <Button
+                    icon={<RightOutlined />}
+                    iconPlacement="end"
+                    aria-label={`Следующий месяц: ${formatWith(MONTH_FORMAT, nextMonth)}`}
+                    onClick={() => onMonthChange(1)}
+                >
+                    <MonthLabel date={nextMonth} />
+                </Button>
                 <Button onClick={() => onDateChange(today)}>Сегодня</Button>
             </div>
             <Typography.Title level={4} className="m-0 d-none d-sm-block">
-                {formatMonth(selectedDate)}
+                {formatWith(MONTH_YEAR_FORMAT, selectedDate)}
             </Typography.Title>
             <DatePicker
                 style={{ width: '8.5rem' }}
