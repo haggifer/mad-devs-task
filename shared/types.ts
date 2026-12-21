@@ -32,6 +32,7 @@ export enum RuleViolation {
     TooLong = 'TOO_LONG',
     Weekend = 'WEEKEND',
     InPast = 'IN_PAST',
+    EndInPast = 'END_IN_PAST',
     Finished = 'FINISHED',
     StartOverlap = 'START_OVERLAP',
     EndOverlap = 'END_OVERLAP',

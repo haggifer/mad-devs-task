@@ -55,15 +55,16 @@ const getDurationViolations = (start: number, end: number) => {
     return end - start > MAX_DURATION_MINUTES ? [RuleViolation.TooLong] : []
 }
 
-const isInPast = (input: BookingInput, { now, original }: RuleContext) => {
+const isStartInPast = (input: BookingInput, { now, original }: RuleContext) => {
     if (input.date !== now.date) {
         return input.date < now.date
     }
 
-    const isStartTooEarly = hasStartChanged(input, original) && toMinutes(input.start) < ceilToStep(now.minutes)
-
-    return isStartTooEarly || toMinutes(input.end) <= now.minutes
+    return hasStartChanged(input, original) && toMinutes(input.start) < ceilToStep(now.minutes)
 }
+
+const isEndInPast = (input: BookingInput, { now }: RuleContext) =>
+    input.date === now.date && toMinutes(input.end) <= now.minutes
 
 export const getRuleViolations = (input: BookingInput, context: RuleContext): RuleViolation[] => {
     if (!isFormatValid(input)) {
@@ -83,7 +84,8 @@ export const getRuleViolations = (input: BookingInput, context: RuleContext): Ru
         ...(start < WORKDAY_START_MINUTES || end > WORKDAY_END_MINUTES ? [RuleViolation.OutsideWorkday] : []),
         ...getDurationViolations(start, end),
         ...(isWeekend(input.date) ? [RuleViolation.Weekend] : []),
-        ...(isInPast(input, context) ? [RuleViolation.InPast] : []),
+        ...(isStartInPast(input, context) ? [RuleViolation.InPast] : []),
+        ...(isEndInPast(input, context) ? [RuleViolation.EndInPast] : []),
         ...(others.some((booking) => isStartTaken(input, booking)) ? [RuleViolation.StartOverlap] : []),
         ...(others.some((booking) => isEndTaken(input, booking)) ? [RuleViolation.EndOverlap] : []),
     ]

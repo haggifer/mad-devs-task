@@ -56,6 +56,16 @@ describe('createBookingFormSchema', () => {
         ])
     })
 
+    it('reports an end that has already passed on the end field', () => {
+        const original = { id: 'a', date: '2026-12-21', start: '09:30', end: '11:00' }
+        const schema = createBookingFormSchema({ now: NOW, bookings: [original], original })
+        const result = schema.safeParse({ date: '2026-12-21', start: '09:30', end: '10:00', title: '' })
+
+        expect(result.error?.issues).toEqual([
+            expect.objectContaining({ path: ['end'], message: RuleViolation.EndInPast }),
+        ])
+    })
+
     it('accepts a valid booking', () => {
         const schema = createBookingFormSchema({ now: NOW, bookings: [] })
 

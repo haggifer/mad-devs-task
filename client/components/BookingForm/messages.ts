@@ -16,6 +16,7 @@ export const VIOLATION_MESSAGES: Record<RuleViolation, string> = {
     [RuleViolation.TooLong]: `Бронь не может быть длиннее ${MAX_DURATION_MINUTES / 60} часов`,
     [RuleViolation.Weekend]: 'В выходные переговорная не бронируется',
     [RuleViolation.InPast]: 'Нельзя бронировать прошедшее время',
+    [RuleViolation.EndInPast]: 'Окончание должно быть позже текущего времени',
     [RuleViolation.Finished]: 'Завершённую бронь нельзя изменить',
     [RuleViolation.StartOverlap]: 'Уже занято',
     [RuleViolation.EndOverlap]: 'Уже занято',

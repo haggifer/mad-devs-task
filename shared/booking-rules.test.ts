@@ -140,10 +140,10 @@ describe('getRuleViolations', () => {
             ).toEqual([])
         })
 
-        it('cannot end before the current time', () => {
-            expect(check(createInput({ date: MONDAY, start: '09:30', end: '10:00' }), [], original)).toContain(
-                RuleViolation.InPast,
-            )
+        it('cannot end before the current time, which is reported on the end only', () => {
+            expect(check(createInput({ date: MONDAY, start: '09:30', end: '10:00' }), [], original)).toEqual([
+                RuleViolation.EndInPast,
+            ])
         })
 
         it('can only move its start into the future', () => {

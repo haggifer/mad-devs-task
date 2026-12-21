@@ -16,6 +16,7 @@ const VIOLATION_FIELDS: Record<RuleViolation, BookingField> = {
     [RuleViolation.StartNotBeforeEnd]: 'end',
     [RuleViolation.TooShort]: 'end',
     [RuleViolation.TooLong]: 'end',
+    [RuleViolation.EndInPast]: 'end',
     [RuleViolation.EndOverlap]: 'end',
 }
 
