@@ -44,6 +44,9 @@ const toFormValues = (booking: Booking): BookingFormValues => ({
     title: booking.title ?? '',
 })
 
+const isSameSpot = (booking: Booking, times: BookingTimes) =>
+    booking.date === times.date && booking.start === times.start && booking.end === times.end
+
 const applyPendingMoves = (bookings: Booking[], moves: Record<string, BookingTimes>) =>
     bookings.map((booking) => (moves[booking.id] ? { ...booking, ...moves[booking.id] } : booking))
 
@@ -101,6 +104,10 @@ const BookingScreen = ({ now }: IProps) => {
 
     const handleBookingDrop = async (booking: Booking, times: BookingTimes) => {
         const input = { ...times, title: booking.title }
+
+        if (isSameSpot(booking, times)) {
+            return
+        }
 
         setPendingMoves((moves) => ({ ...moves, [booking.id]: times }))
 

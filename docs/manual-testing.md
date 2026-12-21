@@ -107,7 +107,8 @@ Each case shows a message under the field at once, and «Сохранить» is
    spot; dropping there sends nothing.
 3. On drop, a light grey veil with a spinner covers the calendar until the save finishes; nothing can be clicked
    meanwhile.
-4. Finished bookings can't be dragged.
+4. Finished bookings can't be dragged. A booking dragged away and dropped back on its own spot sends nothing: no veil,
+   no form.
 5. On a touch screen, a long press picks a booking up; a swipe scrolls the grid. Dragging near the edge scrolls it.
 
 ## 11. Server conflicts (rule 8)
