@@ -83,7 +83,9 @@ Each case shows a message under the field at once, and «Сохранить» is
 1. The lists show 09–17 (start) or 09–18 (end) and minutes 00/15/30/45; picking a value doesn't scroll the list.
 2. The arrows inside a picker move it by 15 minutes; they stop at the working-day limits (start 09:00–17:45, end
    09:15–18:00) and don't open the picker.
-3. Changing the start (by list or arrow) moves the end with it, keeping the duration, cut at 18:00.
+3. Changing the start (by list or arrow) leaves the end as it is. A start moved within 30 minutes of the end shows
+   «Бронь не может быть короче 30 минут» under «Окончание»; a start at or after the end shows «Окончание должно быть
+   позже начала».
 
 ## 9. Editing and deleting
 

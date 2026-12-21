@@ -91,14 +91,6 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
         revalidateSchedule()
     }
 
-    const handleStartChange = (nextStart: string, onChange: (value: string) => void) => {
-        const { start, end } = getValues()
-
-        onChange(nextStart)
-        setValue('end', shiftEnd(start, nextStart, end))
-        revalidateSchedule()
-    }
-
     const handleApplySuggestion = (suggestedStart: string) => {
         const { start, end } = getValues()
 
@@ -292,11 +284,13 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
                                                 value={field.value}
                                                 limits={START_LIMITS}
                                                 label="Начало"
-                                                onStep={(value) => handleStartChange(value, field.onChange)}
+                                                onStep={(value) => handleScheduleChange(value, field.onChange)}
                                             />
                                         }
                                         value={toPickerValue(field.value)}
-                                        onChange={(value) => handleStartChange(fromPickerValue(value), field.onChange)}
+                                        onChange={(value) =>
+                                            handleScheduleChange(fromPickerValue(value), field.onChange)
+                                        }
                                         onBlur={field.onBlur}
                                     />
                                 </Form.Item>

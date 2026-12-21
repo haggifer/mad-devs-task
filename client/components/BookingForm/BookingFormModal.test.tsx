@@ -116,7 +116,7 @@ describe('BookingFormModal', () => {
         await vi.waitFor(() => expect(onClose).toHaveBeenCalled())
     })
 
-    it('steps the start by 15 minutes and moves the end with it', async () => {
+    it('steps the start by 15 minutes without moving the end', async () => {
         const { user } = renderForm({
             mode: 'create',
             values: { date: '2026-12-22', start: '12:00', end: '13:00', title: '' },
@@ -125,11 +125,24 @@ describe('BookingFormModal', () => {
         await user.click(screen.getByRole('button', { name: 'Начало: на 15 минут позже' }))
 
         expect(screen.getByLabelText('Начало')).toHaveValue('12:15')
-        expect(screen.getByLabelText('Окончание')).toHaveValue('13:15')
+        expect(screen.getByLabelText('Окончание')).toHaveValue('13:00')
 
         await user.click(screen.getByRole('button', { name: 'Окончание: на 15 минут раньше' }))
 
-        expect(screen.getByLabelText('Окончание')).toHaveValue('13:00')
+        expect(screen.getByLabelText('Окончание')).toHaveValue('12:45')
+    })
+
+    it('shows the minimum duration error instead of moving the end', async () => {
+        const { user } = renderForm({
+            mode: 'create',
+            values: { date: '2026-12-22', start: '12:00', end: '12:30', title: '' },
+        })
+
+        await user.click(screen.getByRole('button', { name: 'Начало: на 15 минут позже' }))
+
+        expect(screen.getByLabelText('Окончание')).toHaveValue('12:30')
+        expect(await screen.findByText('Бронь не может быть короче 30 минут')).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: 'Сохранить' })).toBeDisabled()
     })
 
     it('refuses to save a booking that has already finished', async () => {
