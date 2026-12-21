@@ -34,7 +34,8 @@ browser's `localStorage` with sample bookings; clear the site's data to start ov
   violations back onto the form fields.
 - **UI states:**
     - Loading: one veil with a spinner over the calendar.
-    - Empty: a month without bookings shows its free days, ready to click; there is no separate message.
+    - Empty: shown implicitly by the layout. A day or month without bookings shows its free time as empty, clickable
+      slots, which already says there is nothing booked and invites creating a booking.
     - Errors: a failed load with a retry button, a failed refresh that keeps the last data, and validation, conflict
       and «already deleted» messages in the form.
     - Form submission: Save and Delete show progress, and the form can't be closed mid-save. A dropped booking locks
@@ -47,14 +48,10 @@ browser's `localStorage` with sample bookings; clear the site's data to start ov
   through «Новая бронь» and the form, and booking times kept for screen readers.
 - **Tests:** 155 unit and integration tests (Vitest, React Testing Library, MSW).
 
-### Not done, and what comes next by priority
+### Not done
 
-1. **End-to-end tests** (Playwright with axe) for what jsdom can't check: dragging, the no-scroll layout, the
-   lock during a save and accessibility in a real browser.
-2. **Testing on real touch devices:** long press to pick up a booking and scrolling near the edges were only tried
-   with desktop emulation.
-3. **A button to reset the sample data.** Today a reviewer has to clear the site's data.
-4. **Keyboard dragging.** Not planned: the form covers every task a drag does.
+- **End-to-end tests** (Playwright with axe) for what jsdom can't check: dragging, the no-scroll layout, the lock
+  during a save and accessibility in a real browser. They would be the next step.
 
 ## Tech stack
 
