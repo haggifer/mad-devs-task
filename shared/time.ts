@@ -13,8 +13,15 @@ const fromUtcDate = (value: Date) => value.toISOString().slice(0, 10)
 
 const getMondayBasedWeekday = (date: string) => (toUtcDate(date).getUTCDay() + 6) % 7
 
-const getLastDayOfMonth = (date: string) =>
-    fromUtcDate(new Date(Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)), 0)))
+// Date.UTC maps years 0–99 to 1900–1999, so the year is set separately.
+const fromUtcParts = (year: number, monthIndex: number, day: number) => {
+    const value = new Date(0)
+    value.setUTCFullYear(year, monthIndex, day)
+
+    return fromUtcDate(value)
+}
+
+const getLastDayOfMonth = (date: string) => fromUtcParts(Number(date.slice(0, 4)), Number(date.slice(5, 7)), 0)
 
 export const toMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5))
 
@@ -54,7 +61,7 @@ export const listDates = ({ from, to }: DateRange) => {
 }
 
 export const getMonthStart = (date: string, monthOffset = 0) =>
-    fromUtcDate(new Date(Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1 + monthOffset, 1)))
+    fromUtcParts(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1 + monthOffset, 1)
 
 export const getMonthRange = (date: string): DateRange => {
     const firstDay = `${date.slice(0, 7)}-01`

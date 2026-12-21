@@ -106,6 +106,11 @@ describe('getMonthRange', () => {
         expect(getMonthRange('2026-06-15')).toEqual({ from: '2026-06-01', to: '2026-07-05' })
     })
 
+    it('stays within the month for years before 100', () => {
+        expect(getMonthRange('0050-01-15')).toEqual({ from: '0049-12-27', to: '0050-02-06' })
+        expect(getMonthStart('0050-01-15', 1)).toBe('0050-02-01')
+    })
+
     it('ends on the last day when the month ends on Sunday', () => {
         expect(getMonthRange('2026-05-10')).toEqual({ from: '2026-04-27', to: '2026-05-31' })
     })
