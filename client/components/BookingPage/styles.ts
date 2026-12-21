@@ -1,10 +1,22 @@
 import { createStyles } from 'antd-style'
 
+const FLOATING_BUTTON_SIZE = 48
+
 export const useStyles = createStyles(({ token, css }) => {
     const narrow = `@media (max-width: ${token.screenSM}px)`
     const belowDesktop = `@media (max-width: ${token.screenLG}px)`
 
+    const floatingButtonOffset = token.marginSM
+
     return {
+        page: css`
+            min-height: 0;
+            padding: ${token.paddingXS}px;
+
+            ${belowDesktop} {
+                padding-block-end: ${FLOATING_BUTTON_SIZE + floatingButtonOffset + token.marginXS}px;
+            }
+        `,
         dateNav: css`
             display: flex;
             align-items: center;
@@ -50,15 +62,15 @@ export const useStyles = createStyles(({ token, css }) => {
             ${belowDesktop} {
                 &.ant-btn {
                     position: fixed;
-                    inset-block-end: ${token.marginLG}px;
+                    inset-block-end: ${floatingButtonOffset}px;
                     inset-inline-end: ${token.marginLG}px;
                     z-index: 20;
-                    width: 3.5rem;
-                    height: 3.5rem;
+                    width: ${FLOATING_BUTTON_SIZE}px;
+                    height: ${FLOATING_BUTTON_SIZE}px;
                     padding: 0;
                     border-radius: 50%;
                     box-shadow: ${token.boxShadow};
-                    font-size: 1.5rem;
+                    font-size: 1.25rem;
                 }
             }
         `,

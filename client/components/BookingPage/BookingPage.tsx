@@ -11,6 +11,7 @@ import {
     isSlotBookable,
 } from '@/client/components/BookingPage/booking-defaults'
 import { BookingToolbar } from '@/client/components/BookingPage/BookingToolbar'
+import { useStyles } from '@/client/components/BookingPage/styles'
 import { useBookingMutations } from '@/client/hooks/useBookingMutations'
 import { bookingsQueryOptions, useBookings } from '@/client/hooks/useBookings'
 import { useNow } from '@/client/hooks/useNow'
@@ -62,6 +63,7 @@ const applyPendingMoves = (bookings: Booking[], moves: Record<string, BookingTim
 
 const BookingScreen = ({ now }: IProps) => {
     const { notification } = App.useApp()
+    const { styles, cx } = useStyles()
     const [selectedDate, setSelectedDate] = useState(() => readUrlDate() ?? now.date)
     const [scrollRequest, setScrollRequest] = useState(0)
     const [formRequest, setFormRequest] = useState<BookingFormRequest | null>(null)
@@ -137,7 +139,7 @@ const BookingScreen = ({ now }: IProps) => {
     }
 
     return (
-        <main className="d-flex flex-column flex-grow-1 gap-3 p-2" style={{ minHeight: 0 }}>
+        <main className={cx('d-flex flex-column flex-grow-1 gap-3', styles.page)}>
             <BookingToolbar
                 selectedDate={selectedDate}
                 today={now.date}
