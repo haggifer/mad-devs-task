@@ -5,6 +5,7 @@ import { createStyles } from 'antd-style'
 
 const BOTTOM_LABEL_SPACE = '0.5rem'
 const CALENDAR_MAX_HEIGHT = '840px'
+const SCROLLBAR_SIZE = 12
 const WORKDAY_END = toTime(WORKDAY_END_MINUTES)
 
 export const useStyles = createStyles(({ token, css }) => ({
@@ -30,6 +31,30 @@ export const useStyles = createStyles(({ token, css }) => ({
 
         .ec-toolbar {
             display: none;
+        }
+
+        /* The hour column is sticky inside the scrolling area, so only a styled track can start where the days do.
+           Browsers without ::-webkit-scrollbar (Firefox) keep their native full-width scrollbar. */
+        .ec-main::-webkit-scrollbar {
+            width: ${SCROLLBAR_SIZE}px;
+            height: ${SCROLLBAR_SIZE}px;
+            background: transparent;
+        }
+
+        .ec-main::-webkit-scrollbar-track:horizontal {
+            margin-inline-start: var(--ec-sidebar-width);
+            background: ${token.colorFillQuaternary};
+        }
+
+        .ec-main::-webkit-scrollbar-thumb {
+            border: 3px solid transparent;
+            border-radius: ${SCROLLBAR_SIZE}px;
+            background: ${token.colorTextQuaternary};
+            background-clip: padding-box;
+        }
+
+        .ec-main::-webkit-scrollbar-thumb:hover {
+            background-color: ${token.colorTextTertiary};
         }
 
         .ec-body {
