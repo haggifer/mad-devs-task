@@ -1,6 +1,6 @@
-import { isBookingFinished } from '@/shared/booking-rules'
+import { getEarliestStartMinutes, isBookingFinished } from '@/shared/booking-rules'
 import { TIME_STEP_MINUTES, WORKDAY_END_MINUTES, WORKDAY_START_MINUTES } from '@/shared/constants'
-import { ceilToStep, isWeekend, listDates, toDateString, toTime } from '@/shared/time'
+import { isWeekend, listDates, toDateString, toTime } from '@/shared/time'
 import type { Booking, BookingInput, DateRange, LocalDateTime } from '@/shared/types'
 import type { Calendar } from '@event-calendar/react'
 
@@ -107,7 +107,7 @@ const getUnavailableEvent = (date: string, now: LocalDateTime) => {
 
 const getSlotsEvent = (date: string, now: LocalDateTime): Calendar.EventInput | null => {
     const firstStart =
-        date === now.date ? Math.max(ceilToStep(now.minutes), WORKDAY_START_MINUTES) : WORKDAY_START_MINUTES
+        date === now.date ? Math.max(getEarliestStartMinutes(now), WORKDAY_START_MINUTES) : WORKDAY_START_MINUTES
     const starts = Array.from(
         { length: Math.max((WORKDAY_END_MINUTES - firstStart) / TIME_STEP_MINUTES, 0) },
         (_, index) => toTime(firstStart + index * TIME_STEP_MINUTES),

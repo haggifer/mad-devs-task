@@ -1,7 +1,7 @@
 import type { BookingFormValues } from '@/client/components/BookingForm/types'
-import { getAvailableStarts } from '@/shared/booking-rules'
+import { getAvailableStarts, getEarliestStartMinutes } from '@/shared/booking-rules'
 import { MIN_DURATION_MINUTES, WORKDAY_END_MINUTES, WORKDAY_START_MINUTES } from '@/shared/constants'
-import { addDays, ceilToStep, isWeekend, toMinutes, toTime } from '@/shared/time'
+import { addDays, isWeekend, toMinutes, toTime } from '@/shared/time'
 import type { Booking, LocalDateTime } from '@/shared/types'
 
 const DEFAULT_DURATION_MINUTES = 60
@@ -17,7 +17,7 @@ const createValues = (date: string, startMinutes: number): BookingFormValues => 
 export const isSlotBookable = (date: string, start: string, now: LocalDateTime) =>
     !isWeekend(date) &&
     date >= now.date &&
-    (date > now.date || toMinutes(start) >= ceilToStep(now.minutes)) &&
+    (date > now.date || toMinutes(start) >= getEarliestStartMinutes(now)) &&
     toMinutes(start) < WORKDAY_END_MINUTES
 
 export const getSlotValues = (date: string, start: string): BookingFormValues =>

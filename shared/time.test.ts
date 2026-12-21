@@ -1,6 +1,5 @@
 import {
     addDays,
-    ceilToStep,
     getMonthRange,
     getMonthStart,
     getWeekStart,
@@ -76,14 +75,6 @@ describe('toDateString and toLocalDateTime', () => {
 
         expect(toDateString(now)).toBe('2026-12-21')
         expect(toLocalDateTime(now)).toEqual({ date: '2026-12-21', minutes: 607.5 })
-    })
-})
-
-describe('ceilToStep', () => {
-    it('rounds up to the next 15-minute step and keeps exact steps', () => {
-        expect(ceilToStep(600)).toBe(600)
-        expect(ceilToStep(600.5)).toBe(615)
-        expect(ceilToStep(607)).toBe(615)
     })
 })
 

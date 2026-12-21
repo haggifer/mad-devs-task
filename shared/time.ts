@@ -1,4 +1,3 @@
-import { TIME_STEP_MINUTES } from '@/shared/constants'
 import type { DateRange, LocalDateTime } from '@/shared/types'
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/
@@ -49,8 +48,6 @@ export const toLocalDateTime = (now: Date): LocalDateTime => ({
     date: toDateString(now),
     minutes: now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60,
 })
-
-export const ceilToStep = (minutes: number) => Math.ceil(minutes / TIME_STEP_MINUTES) * TIME_STEP_MINUTES
 
 export const listDates = ({ from, to }: DateRange) => {
     const dates: string[] = []

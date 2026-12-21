@@ -1,4 +1,9 @@
-import { getAvailableStarts, getRuleViolations, isBookingFinished } from '@/shared/booking-rules'
+import {
+    getAvailableStarts,
+    getEarliestStartMinutes,
+    getRuleViolations,
+    isBookingFinished,
+} from '@/shared/booking-rules'
 import { RuleViolation, type Booking, type BookingInput, type LocalDateTime } from '@/shared/types'
 import { describe, expect, it } from 'vitest'
 
@@ -71,12 +76,12 @@ describe('getRuleViolations', () => {
         expect(check(createInput({ date: MONDAY, start: '10:00', end: '11:00' }))).toContain(RuleViolation.InPast)
     })
 
-    it('allows a start exactly on the current step', () => {
+    it('treats a step that has just begun as past', () => {
         const now = { date: MONDAY, minutes: 10 * 60 + 15 }
 
         expect(
             getRuleViolations(createInput({ date: MONDAY, start: '10:15', end: '11:00' }), { now, bookings: [] }),
-        ).toEqual([])
+        ).toEqual([RuleViolation.InPast])
     })
 
     it('treats touching bookings as no overlap', () => {
@@ -152,6 +157,15 @@ describe('getRuleViolations', () => {
             )
             expect(check(createInput({ date: MONDAY, start: '11:00', end: '12:00' }), [], original)).toEqual([])
         })
+    })
+})
+
+describe('getEarliestStartMinutes', () => {
+    it('is the next step strictly after now, whatever the seconds', () => {
+        expect(getEarliestStartMinutes({ date: MONDAY, minutes: 10 * 60 + 14 })).toBe(10 * 60 + 15)
+        expect(getEarliestStartMinutes({ date: MONDAY, minutes: 10 * 60 + 14.99 })).toBe(10 * 60 + 15)
+        expect(getEarliestStartMinutes({ date: MONDAY, minutes: 10 * 60 + 15 })).toBe(10 * 60 + 30)
+        expect(getEarliestStartMinutes({ date: MONDAY, minutes: 10 * 60 + 15.5 })).toBe(10 * 60 + 30)
     })
 })
 

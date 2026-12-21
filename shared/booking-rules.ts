@@ -5,7 +5,7 @@ import {
     WORKDAY_END_MINUTES,
     WORKDAY_START_MINUTES,
 } from '@/shared/constants'
-import { ceilToStep, isDateString, isTimeString, isWeekend, toMinutes, toTime } from '@/shared/time'
+import { isDateString, isTimeString, isWeekend, toMinutes, toTime } from '@/shared/time'
 import { RuleViolation, type Booking, type BookingInput, type LocalDateTime } from '@/shared/types'
 
 export interface RuleContext {
@@ -40,6 +40,11 @@ const isEndTaken = (input: BookingInput, other: TimeSpan) =>
     isOverlapping(other, input) &&
     (toMinutes(input.start) < toMinutes(other.start) || toMinutes(input.end) <= toMinutes(other.end))
 
+// Strictly after the current moment, so a client clock that only ticks each minute and the server's exact clock
+// never disagree about whether a step has started.
+export const getEarliestStartMinutes = (now: LocalDateTime) =>
+    (Math.floor(now.minutes / TIME_STEP_MINUTES) + 1) * TIME_STEP_MINUTES
+
 export const isBookingFinished = (booking: TimeSpan, now: LocalDateTime) =>
     booking.date < now.date || (booking.date === now.date && toMinutes(booking.end) <= now.minutes)
 
@@ -60,7 +65,7 @@ const isStartInPast = (input: BookingInput, { now, original }: RuleContext) => {
         return input.date < now.date
     }
 
-    return hasStartChanged(input, original) && toMinutes(input.start) < ceilToStep(now.minutes)
+    return hasStartChanged(input, original) && toMinutes(input.start) < getEarliestStartMinutes(now)
 }
 
 const isEndInPast = (input: BookingInput, { now }: RuleContext) =>
