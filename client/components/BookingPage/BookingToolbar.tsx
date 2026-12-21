@@ -1,7 +1,7 @@
 import { ConflictSwitch } from '@/client/components/ConflictSwitch'
 import { getMonthStart } from '@/shared/time'
-import { LeftOutlined, PlusOutlined, RightOutlined } from '@ant-design/icons'
-import { Button, DatePicker, Typography } from 'antd'
+import { AimOutlined, LeftOutlined, PlusOutlined, RightOutlined } from '@ant-design/icons'
+import { Button, DatePicker, Tooltip, Typography } from 'antd'
 import dayjs from 'dayjs'
 
 interface IProps {
@@ -14,7 +14,6 @@ interface IProps {
 }
 
 const DATE_FORMAT = 'YYYY-MM-DD'
-const MONTH_YEAR_FORMAT = new Intl.DateTimeFormat('ru', { month: 'long', year: 'numeric' })
 const MONTH_FORMAT = new Intl.DateTimeFormat('ru', { month: 'long' })
 const SHORT_MONTH_FORMAT = new Intl.DateTimeFormat('ru', { month: 'short' })
 
@@ -44,6 +43,17 @@ export function BookingToolbar({ selectedDate, today, isEmpty, onDateChange, onM
                 >
                     <MonthLabel date={previousMonth} />
                 </Button>
+                <DatePicker
+                    style={{ width: '8.5rem' }}
+                    aria-label="Перейти к дате"
+                    allowClear={false}
+                    format="D MMM YYYY"
+                    value={dayjs(selectedDate)}
+                    onChange={(value) => value && onDateChange(value.format(DATE_FORMAT))}
+                />
+                <Tooltip title="Сегодня">
+                    <Button icon={<AimOutlined />} aria-label="Сегодня" onClick={() => onDateChange(today)} />
+                </Tooltip>
                 <Button
                     icon={<RightOutlined />}
                     iconPlacement="end"
@@ -52,19 +62,7 @@ export function BookingToolbar({ selectedDate, today, isEmpty, onDateChange, onM
                 >
                     <MonthLabel date={nextMonth} />
                 </Button>
-                <Button onClick={() => onDateChange(today)}>Сегодня</Button>
             </div>
-            <Typography.Title level={4} className="m-0 d-none d-sm-block">
-                {formatWith(MONTH_YEAR_FORMAT, selectedDate)}
-            </Typography.Title>
-            <DatePicker
-                style={{ width: '8.5rem' }}
-                aria-label="Перейти к дате"
-                allowClear={false}
-                format="D MMM YYYY"
-                value={dayjs(selectedDate)}
-                onChange={(value) => value && onDateChange(value.format(DATE_FORMAT))}
-            />
             <div className="d-flex align-items-center gap-2 ms-auto">
                 {isEmpty ? <Typography.Text type="secondary">Нет бронирований</Typography.Text> : null}
                 <ConflictSwitch isCompact />

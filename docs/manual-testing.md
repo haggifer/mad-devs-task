@@ -30,15 +30,16 @@ For each size, the nine hours are visible without vertical scrolling (portrait):
 
 1. Rows stretch with the window height, never below 2.75rem or above 5rem per hour.
 2. Day columns stay between 6rem and 12rem wide; a whole week shows where it fits.
-3. On phones the toolbar takes two rows: the month title is hidden, the arrow buttons show short month names, the
-   conflict switch reads «Конфликт», and «Новая бронь» shows only its icon.
+3. On phones the toolbar takes two rows: the arrow buttons show short month names, the conflict switch reads
+   «Конфликт», and «Новая бронь» shows only its icon.
 4. A phone held sideways scrolls vertically (the minimum row height wins).
 
 ## 4. Navigation
 
 1. «‹ Ноябрь» / «Январь ›» (current neighbours) switch the month; the grid scrolls to the 1st, or to today in the
    current month. The URL gets `?date=`.
-2. «Сегодня» returns to today's month and scrolls to today.
+2. The toolbar reads «‹ Ноябрь», the date picker, a target button, «Январь ›», with no month title. The target button
+   (tooltip and accessible name «Сегодня») returns to today's month and scrolls to today.
 3. Pick a date in the toolbar's date picker: its month opens scrolled to that date.
 4. Reload with `?date=2027-01-15`: January 2027 opens at the 15th. `?date=abc` falls back to today; `?date=0050-01-15`
    opens January of year 50 without freezing the tab.

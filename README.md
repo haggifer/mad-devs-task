@@ -83,11 +83,11 @@ public/         mockServiceWorker.js
   from the Monday on or before the 1st to the Sunday on or after the last day, 5 or 6 weeks. Each day is a column of
   fixed width, and the row of days scrolls without snapping. The hour labels stay pinned on the left, so the time
   stays readable after scrolling. Buttons labelled with the previous and next month's names (shortened on narrow
-  screens) move to that month.
+  screens) move to that month; between them sit the date picker and a target button that goes to today.
 - **Opening a date.** On load the grid opens the current month and scrolls to today. Picking a date opens its month
-  and scrolls to that day; «Сегодня» does the same for today. The chosen date is kept in the URL (`?date=`).
+  and scrolls to that day; the target button («Сегодня») does the same for today. The chosen date is kept in the URL (`?date=`).
 - **Weeks are marked.** Each Monday column has a stronger left border. Day headers show the weekday, the date and the
-  month; the toolbar shows the month name on wider screens.
+  month; the date picker in the toolbar shows the chosen date.
 - **Weekends and the past are shown as unavailable.** Saturdays, Sundays, past days and the part of today before the
   current time share one hatched background and take no clicks. Past bookings stay visible in grey and read-only.
 - **While the month's bookings load**, a light grey veil with one spinner covers the calendar, the same one that
@@ -116,8 +116,7 @@ Sizes come from the font size and the layout, not from the screen. A cell never 
 - **Row height** is measured in JavaScript (`client/hooks/useSlotHeight.ts`), the one visual job not done in CSS:
   EventCalendar positions bookings in pixels from its numeric `slotHeight` option, so CSS cannot stretch its rows.
   A `ResizeObserver` on the grid's container recomputes it.
-- **On phones** the toolbar shrinks to two rows: the month name is hidden (the date picker shows the date), and the
-  demo switch and the «Новая бронь» button get short labels.
+- **On phones** the toolbar shrinks to two rows, and the demo switch and the «Новая бронь» button get short labels.
 - Where the screen is shorter than nine minimum rows (a phone held sideways), the minimum wins and the page scrolls
   vertically.
 
