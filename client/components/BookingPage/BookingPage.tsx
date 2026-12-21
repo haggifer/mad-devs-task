@@ -50,6 +50,7 @@ const applyPendingMoves = (bookings: Booking[], moves: Record<string, BookingTim
 const BookingScreen = ({ now }: IProps) => {
     const { notification } = App.useApp()
     const [selectedDate, setSelectedDate] = useState(() => readUrlDate() ?? now.date)
+    const [scrollRequest, setScrollRequest] = useState(0)
     const [formRequest, setFormRequest] = useState<BookingFormRequest | null>(null)
     const [pendingMoves, setPendingMoves] = useState<Record<string, BookingTimes>>({})
 
@@ -65,6 +66,7 @@ const BookingScreen = ({ now }: IProps) => {
 
     const handleDateChange = (date: string) => {
         setSelectedDate(date)
+        setScrollRequest((request) => request + 1)
         writeUrlDate(date)
     }
 
@@ -148,6 +150,7 @@ const BookingScreen = ({ now }: IProps) => {
                 savingIds={Object.keys(pendingMoves)}
                 isLocked={Object.keys(pendingMoves).length > 0}
                 scrollDate={selectedDate}
+                scrollRequest={scrollRequest}
                 onSlotClick={handleSlotClick}
                 onBookingClick={handleBookingClick}
                 onBookingDrop={(booking, times) => void handleBookingDrop(booking, times)}

@@ -39,7 +39,8 @@ For each size, the nine hours are visible without vertical scrolling (portrait):
 1. «‹ Ноябрь» / «Январь ›» (current neighbours) switch the month; the grid scrolls to the 1st, or to today in the
    current month. The URL gets `?date=`.
 2. The toolbar reads «‹ Ноябрь», the date picker, a target button, «Январь ›», with no month title. The target button
-   (tooltip and accessible name «Сегодня») returns to today's month and scrolls to today.
+   (tooltip and accessible name «Сегодня») returns to today's month and scrolls to today, also from within the current
+   month after scrolling away from today.
 3. Pick a date in the toolbar's date picker: its month opens scrolled to that date.
 4. Reload with `?date=2027-01-15`: January 2027 opens at the 15th. `?date=abc` falls back to today; `?date=0050-01-15`
    opens January of year 50 without freezing the tab.

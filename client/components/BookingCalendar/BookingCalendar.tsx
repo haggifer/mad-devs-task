@@ -28,6 +28,7 @@ interface IProps {
     savingIds: string[]
     isLocked: boolean
     scrollDate: string
+    scrollRequest: number
     onSlotClick: (date: string, start: string) => void
     onBookingClick: (booking: Booking) => void
     onBookingDrop: (booking: Booking, times: BookingTimes) => void
@@ -71,6 +72,7 @@ export function BookingCalendar({
     savingIds,
     isLocked,
     scrollDate,
+    scrollRequest,
     onSlotClick,
     onBookingClick,
     onBookingDrop,
@@ -159,8 +161,9 @@ export function BookingCalendar({
         const frame = requestAnimationFrame(() => container && scrollToDate(container, dates, scrollDate))
 
         return () => cancelAnimationFrame(frame)
+        // `scrollRequest` scrolls again when the same date is picked twice, e.g. «Сегодня» after scrolling away.
         // eslint-disable-next-line react-hooks/exhaustive-deps -- `dates` is derived from `range.from` and `range.to`
-    }, [range.from, range.to, scrollDate])
+    }, [range.from, range.to, scrollDate, scrollRequest])
 
     return (
         <div ref={containerRef} className={styles.container} aria-busy={isLoading || isLocked}>
