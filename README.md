@@ -7,15 +7,15 @@ edit, move and delete them.
 
 ## How to run
 
-Requirements: Node.js 20 or later and pnpm 11.
+Requirements: Node.js 22.12 or later, with npm.
 
 ```bash
-pnpm install
-pnpm dev          # http://localhost:3000
-pnpm test         # unit and integration tests (Vitest)
-pnpm typecheck
-pnpm lint
-pnpm build        # production build
+npm install
+npm run dev          # http://localhost:3000
+npm test             # unit and integration tests (Vitest)
+npm run typecheck
+npm run lint
+npm run build        # production build
 ```
 
 The mock API runs in the browser as a service worker, so the app needs a browser that allows service workers on the
@@ -48,7 +48,7 @@ browser's `localStorage` with sample bookings; clear the site's data to start ov
 | Forms           | react-hook-form + Zod (`@hookform/resolvers`)                          | The form and the mock API use the same schema and rule functions.                                                                                                                                                                                                                   |
 | Mock API        | MSW 3 (browser worker), data in `localStorage`                         | The page renders at once; API requests wait until the worker has started. The worker also runs in a deployed demo, which has no other back end. A real API would replace it without changes to the UI.                                                                              |
 | Tests           | Vitest + React Testing Library + user-event, jsdom                     | MSW's Node server answers with the same handlers as the browser worker.                                                                                                                                                                                                             |
-| Tooling         | pnpm, ESLint, Prettier                                                 |                                                                                                                                                                                                                                                                                     |
+| Tooling         | npm, ESLint, Prettier                                                  |                                                                                                                                                                                                                                                                                     |
 
 Development was test-driven for the booking rules, the date helpers, the sample data, the mock API and the API layer:
 each got failing tests first. The form, the calendar's event mapping and the new-booking defaults have tests as well.
