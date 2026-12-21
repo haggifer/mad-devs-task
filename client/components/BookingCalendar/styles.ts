@@ -79,4 +79,9 @@ export const useStyles = createStyles(({ token, css }) => ({
         text-overflow: ellipsis;
         white-space: nowrap;
     `,
+    untitled: css`
+        font-weight: 400;
+        font-style: italic;
+        opacity: 0.85;
+    `,
 }))

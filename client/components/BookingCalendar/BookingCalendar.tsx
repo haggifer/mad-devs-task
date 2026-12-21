@@ -77,7 +77,7 @@ export function BookingCalendar({
     onBookingDrop,
     canDrop,
 }: IProps) {
-    const { styles } = useStyles()
+    const { styles, cx } = useStyles()
     const containerRef = useRef<HTMLDivElement>(null)
 
     const slotHeight = useSlotHeight(containerRef, SLOT_LIMITS)
@@ -114,15 +114,21 @@ export function BookingCalendar({
             return <Spin aria-label="Загрузка бронирований" />
         }
 
-        if (event.extendedProps.kind !== CalendarEventKind.Booking) {
+        const booking = getEventBooking(event)
+
+        if (!booking) {
             return null
         }
+
+        const title = (
+            <span className={cx(styles.eventTitle, !booking.title && styles.untitled)}>{String(event.title)}</span>
+        )
 
         if (isShortEvent(event)) {
             return (
                 <div className={styles.eventBody}>
                     <span className="visually-hidden">{timeText}</span>
-                    <span className={styles.eventTitle}>{String(event.title)}</span>
+                    {title}
                 </div>
             )
         }
@@ -132,7 +138,7 @@ export function BookingCalendar({
                 <span className={styles.eventTime}>
                     {timeText} {event.extendedProps.isSaving ? <Spin size="small" /> : null}
                 </span>
-                <span className={styles.eventTitle}>{String(event.title)}</span>
+                {title}
             </div>
         )
     }
