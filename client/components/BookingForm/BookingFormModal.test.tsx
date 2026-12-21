@@ -35,16 +35,14 @@ describe('BookingFormModal', () => {
         await vi.waitFor(() => expect(onClose).toHaveBeenCalled())
     })
 
-    it('shows a rule violation next to its field without sending the form', async () => {
-        const { user, onClose } = renderForm({
-            mode: 'create',
-            values: { date: '2026-12-22', start: '12:00', end: '12:15', title: '' },
-        })
+    it.each([
+        ['12:00', '12:15', 'Бронь не может быть короче 30 минут'],
+        ['10:45', '13:15', 'Бронь не может быть длиннее 2 часов'],
+    ])('shows a broken rule at once and disables saving (%s–%s)', async (start, end, message) => {
+        renderForm({ mode: 'create', values: { date: '2026-12-22', start, end, title: '' } })
 
-        await user.click(screen.getByRole('button', { name: 'Сохранить' }))
-
-        expect(await screen.findByText('Бронь не может быть короче 30 минут')).toBeInTheDocument()
-        expect(onClose).not.toHaveBeenCalled()
+        expect(await screen.findByText(message)).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: 'Сохранить' })).toBeDisabled()
     })
 
     it('keeps the entered values on a server conflict and applies the suggested start', async () => {
@@ -102,13 +100,12 @@ describe('BookingFormModal', () => {
         await vi.waitFor(() => expect(onClose).toHaveBeenCalled())
     })
 
-    it('refuses to save a booking that finished while the form was open', async () => {
+    it('refuses to save a booking that has already finished', async () => {
         const finished: Booking = { id: 'old', date: '2026-12-18', start: '09:00', end: '10:00' }
-        const { user, onClose } = renderForm({ mode: 'edit', values: { ...finished, title: '' }, original: finished })
 
-        await user.click(screen.getByRole('button', { name: 'Сохранить' }))
+        renderForm({ mode: 'edit', values: { ...finished, title: '' }, original: finished })
 
         expect(await screen.findByText('Завершённую бронь нельзя изменить')).toBeInTheDocument()
-        expect(onClose).not.toHaveBeenCalled()
+        expect(screen.getByRole('button', { name: 'Сохранить' })).toBeDisabled()
     })
 })

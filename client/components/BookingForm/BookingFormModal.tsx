@@ -19,7 +19,7 @@ import type { Booking, BookingInput, LocalDateTime } from '@/shared/types'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Alert, App, Button, DatePicker, Form, Input, Modal, Popconfirm, TimePicker } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Controller, useForm, type UseFormSetError } from 'react-hook-form'
 
 interface IProps {
@@ -32,6 +32,7 @@ interface IProps {
 const DATE_FORMAT = 'YYYY-MM-DD'
 const DISPLAY_DATE_FORMAT = 'dd, D MMMM YYYY'
 const TITLES: Record<BookingFormMode, string> = { create: 'Новая бронь', edit: 'Бронь' }
+const SCHEDULE_FIELDS: Array<keyof BookingFormValues> = ['date', 'start', 'end']
 const TIME_PICKER_PROPS = {
     className: 'w-100',
     format: 'HH:mm',
@@ -59,13 +60,18 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
     const original = mode === 'edit' ? request.original : undefined
     const isPending = createMutation.isPending || updateMutation.isPending || deleteMutation.isPending
 
-    const { control, handleSubmit, setError, setValue, clearErrors, getValues } = useForm<
-        BookingFormValues,
-        unknown,
-        BookingInput
-    >({
+    const {
+        control,
+        handleSubmit,
+        setError,
+        setValue,
+        getValues,
+        trigger,
+        formState: { isValid },
+    } = useForm<BookingFormValues, unknown, BookingInput>({
         resolver: zodResolver(createBookingFormSchema({ now, bookings, original })),
         defaultValues: request.values,
+        mode: 'onChange',
     })
 
     const isDateDisabled = (value: Dayjs) => {
@@ -74,11 +80,19 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
         return isWeekend(day) || day < now.date
     }
 
+    const revalidateSchedule = () => void trigger(SCHEDULE_FIELDS)
+
+    const handleScheduleChange = (value: string, onChange: (value: string) => void) => {
+        onChange(value)
+        revalidateSchedule()
+    }
+
     const handleStartChange = (nextStart: string, onChange: (value: string) => void) => {
         const { start, end } = getValues()
 
         onChange(nextStart)
         setValue('end', shiftEnd(start, nextStart, end))
+        revalidateSchedule()
     }
 
     const handleApplySuggestion = (suggestedStart: string) => {
@@ -86,7 +100,7 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
 
         setValue('start', suggestedStart)
         setValue('end', shiftEnd(start, suggestedStart, end))
-        clearErrors()
+        revalidateSchedule()
         setServerError(null)
     }
 
@@ -155,6 +169,10 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
         return null
     }
 
+    useEffect(() => {
+        void trigger(SCHEDULE_FIELDS)
+    }, [trigger])
+
     const footer = [
         ...(original
             ? [
@@ -180,7 +198,7 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
             type="primary"
             htmlType="submit"
             form={formId}
-            disabled={isPending}
+            disabled={isPending || !isValid}
             loading={createMutation.isPending || updateMutation.isPending}
         >
             Сохранить
@@ -239,7 +257,9 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
                                     format={DISPLAY_DATE_FORMAT}
                                     disabledDate={isDateDisabled}
                                     value={field.value ? dayjs(field.value) : null}
-                                    onChange={(value) => field.onChange(value ? value.format(DATE_FORMAT) : '')}
+                                    onChange={(value) =>
+                                        handleScheduleChange(value ? value.format(DATE_FORMAT) : '', field.onChange)
+                                    }
                                     onBlur={field.onBlur}
                                 />
                             </Form.Item>
@@ -284,7 +304,9 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
                                         id={`${formId}-end`}
                                         disabledTime={END_DISABLED_TIME}
                                         value={toPickerValue(field.value)}
-                                        onChange={(value) => field.onChange(fromPickerValue(value))}
+                                        onChange={(value) =>
+                                            handleScheduleChange(fromPickerValue(value), field.onChange)
+                                        }
                                         onBlur={field.onBlur}
                                     />
                                 </Form.Item>
