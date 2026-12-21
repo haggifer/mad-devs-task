@@ -26,6 +26,7 @@ interface IProps {
     now: LocalDateTime
     isLoading: boolean
     savingIds: string[]
+    isLocked: boolean
     scrollDate: string
     onSlotClick: (date: string, start: string) => void
     onBookingClick: (booking: Booking) => void
@@ -68,6 +69,7 @@ export function BookingCalendar({
     now,
     isLoading,
     savingIds,
+    isLocked,
     scrollDate,
     onSlotClick,
     onBookingClick,
@@ -159,9 +161,7 @@ export function BookingCalendar({
 
         return (
             <div className={styles.eventBody}>
-                <span className={styles.eventTime}>
-                    {timeText} {event.extendedProps.isSaving ? <Spin size="small" /> : null}
-                </span>
+                <span className={styles.eventTime}>{timeText}</span>
                 {title}
             </div>
         )
@@ -176,7 +176,12 @@ export function BookingCalendar({
     }, [range.from, range.to, scrollDate])
 
     return (
-        <div ref={containerRef} className={styles.container}>
+        <div ref={containerRef} className={styles.container} aria-busy={isLocked}>
+            {isLocked ? (
+                <div className={styles.lockOverlay}>
+                    <Spin size="large" aria-label="Сохранение брони" />
+                </div>
+            ) : null}
             <EventCalendar
                 plugins={PLUGINS}
                 view="timeGridWeek"

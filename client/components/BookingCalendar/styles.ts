@@ -124,6 +124,16 @@ export const useStyles = createStyles(({ token, css }) => ({
             hyphens: auto;
         }
     `,
+    lockOverlay: css`
+        position: absolute;
+        inset: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: color-mix(in srgb, ${token.colorBgLayout} 60%, transparent);
+        cursor: progress;
+    `,
     slots: css`
         position: absolute;
         inset: 0;
@@ -134,22 +144,21 @@ export const useStyles = createStyles(({ token, css }) => ({
         position: relative;
         flex: 1;
         cursor: pointer;
-        background-color: transparent;
-        transition: background-color 0.15s;
+
+        &::before {
+            content: '';
+            position: absolute;
+            inset-inline: 0;
+            top: -1px;
+            height: 2px;
+            border-radius: 1px;
+            background-color: transparent;
+            transition: background-color 0.15s;
+        }
 
         @media (hover: hover) {
-            &:hover {
-                background-color: ${token.colorFillQuaternary};
-            }
-
             &:hover::before {
-                content: '';
-                position: absolute;
-                inset-inline: 0;
-                top: -1px;
-                height: 2px;
-                border-radius: 1px;
-                background: ${token.colorBorder};
+                background-color: ${token.colorBorder};
             }
         }
     `,

@@ -9,11 +9,11 @@ import { BookingToolbar } from '@/client/components/BookingPage/BookingToolbar'
 import { useBookingMutations } from '@/client/hooks/useBookingMutations'
 import { bookingsQueryOptions, useBookings } from '@/client/hooks/useBookings'
 import { useNow } from '@/client/hooks/useNow'
-import { getRuleViolations } from '@/shared/booking-rules'
+import { getRuleViolations, isBookingFinished } from '@/shared/booking-rules'
 import { getMonthRange, getMonthStart, isDateString } from '@/shared/time'
 import type { Booking, BookingInput, LocalDateTime } from '@/shared/types'
 import { usePrefetchQuery } from '@tanstack/react-query'
-import { Alert, Button } from 'antd'
+import { Alert, App, Button } from 'antd'
 import { useState } from 'react'
 
 interface IProps {
@@ -23,6 +23,7 @@ interface IProps {
 type BookingTimes = Omit<BookingInput, 'title'>
 
 const DATE_PARAM = 'date'
+const FINISHED_NOTICE_KEY = 'finished-booking'
 
 const readUrlDate = () => {
     const date = new URLSearchParams(window.location.search).get(DATE_PARAM)
@@ -47,6 +48,7 @@ const applyPendingMoves = (bookings: Booking[], moves: Record<string, BookingTim
     bookings.map((booking) => (moves[booking.id] ? { ...booking, ...moves[booking.id] } : booking))
 
 const BookingScreen = ({ now }: IProps) => {
+    const { notification } = App.useApp()
     const [selectedDate, setSelectedDate] = useState(() => readUrlDate() ?? now.date)
     const [formRequest, setFormRequest] = useState<BookingFormRequest | null>(null)
     const [pendingMoves, setPendingMoves] = useState<Record<string, BookingTimes>>({})
@@ -79,8 +81,15 @@ const BookingScreen = ({ now }: IProps) => {
         }
     }
 
-    const handleBookingClick = (booking: Booking) =>
+    const handleBookingClick = (booking: Booking) => {
+        if (isBookingFinished(booking, now)) {
+            notification.info({ title: 'Завершённую бронь нельзя изменить', key: FINISHED_NOTICE_KEY })
+
+            return
+        }
+
         openForm({ mode: 'edit', values: toFormValues(booking), original: booking })
+    }
 
     const canDrop = (booking: Booking, times: BookingTimes) =>
         getRuleViolations({ ...times, title: booking.title }, { now, bookings: shownBookings, original: booking })
@@ -109,7 +118,7 @@ const BookingScreen = ({ now }: IProps) => {
     }
 
     return (
-        <main className="d-flex flex-column flex-grow-1 gap-2 p-2" style={{ minHeight: 0 }}>
+        <main className="d-flex flex-column flex-grow-1 gap-3 p-2" style={{ minHeight: 0 }}>
             <BookingToolbar
                 selectedDate={selectedDate}
                 today={now.date}
@@ -139,6 +148,7 @@ const BookingScreen = ({ now }: IProps) => {
                 now={now}
                 isLoading={isLoading}
                 savingIds={Object.keys(pendingMoves)}
+                isLocked={Object.keys(pendingMoves).length > 0}
                 scrollDate={selectedDate}
                 onSlotClick={handleSlotClick}
                 onBookingClick={handleBookingClick}
