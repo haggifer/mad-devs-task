@@ -27,10 +27,13 @@ dayjs.locale('ru')
 const createQueryClient = () =>
     new QueryClient({
         defaultOptions: {
+            // The API is the mock worker inside the page, which answers offline too, so requests must not pause
+            // while the browser reports no connection.
             queries: {
+                networkMode: 'always',
                 retry: (failureCount, error) => failureCount < MAX_RETRIES && toApiError(error).isTransient,
             },
-            mutations: { retry: false },
+            mutations: { networkMode: 'always', retry: false },
         },
     })
 
