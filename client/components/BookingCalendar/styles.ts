@@ -3,7 +3,7 @@ import { WORKDAY_END_MINUTES } from '@/shared/constants'
 import { toTime } from '@/shared/time'
 import { createStyles } from 'antd-style'
 
-const BOTTOM_LABEL_SPACE = '0.75rem'
+const BOTTOM_LABEL_SPACE = '0.5rem'
 const WORKDAY_END = toTime(WORKDAY_END_MINUTES)
 
 export const useStyles = createStyles(({ token, css }) => ({
@@ -54,6 +54,7 @@ export const useStyles = createStyles(({ token, css }) => ({
                 inset-inline-end: 0;
                 padding-inline-end: inherit;
                 transform: translateY(50%);
+                line-height: 1;
                 white-space: nowrap;
             }
         }
@@ -145,19 +146,13 @@ export const useStyles = createStyles(({ token, css }) => ({
         flex: 1;
         cursor: pointer;
 
-        &::before {
-            content: '';
-            position: absolute;
-            inset-inline: 0;
-            top: -1px;
-            height: 2px;
-            border-radius: 1px;
-            background-color: transparent;
-            transition: background-color 0.15s;
-        }
-
         @media (hover: hover) {
             &:hover::before {
+                content: '';
+                position: absolute;
+                inset-inline: 0;
+                top: 0;
+                height: 1px;
                 background-color: ${token.colorBorder};
             }
         }
