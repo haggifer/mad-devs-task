@@ -30,10 +30,15 @@ type BookingTimes = Omit<BookingInput, 'title'>
 const DATE_PARAM = 'date'
 const FINISHED_NOTICE_KEY = 'finished-booking'
 
+// A month view and its neighbours reach past the shown month, and dates outside years 0–9999 are written with six
+// digits, which the date helpers can't read back.
+const MIN_URL_DATE = '1000-01-01'
+const MAX_URL_DATE = '9998-12-31'
+
 const readUrlDate = () => {
     const date = new URLSearchParams(window.location.search).get(DATE_PARAM)
 
-    return date && isDateString(date) ? date : null
+    return date && isDateString(date) && date >= MIN_URL_DATE && date <= MAX_URL_DATE ? date : null
 }
 
 const writeUrlDate = (date: string) => {
