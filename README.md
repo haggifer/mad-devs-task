@@ -146,8 +146,8 @@ Sizes come from the font size and the layout, not from the screen. A cell never 
   touch screen a booking is picked up by a long press, so a swipe still scrolls the grid. Dragging near the edge
   scrolls the grid. Finished bookings cannot be dragged. Bookings cannot be resized by dragging.
 - **While dragging**, the booking only moves to spots that pass every rule the UI can check: not in the past, not on
-  a weekend, inside working hours, no overlap with a visible booking. On a spot that breaks one, it stays at the last
-  allowed spot, so an invalid drop never sends a request.
+  a weekend, inside working hours, no overlap with a visible booking. Over a spot that breaks one, the preview stays at
+  the last allowed spot; releasing it there returns the booking to where it started, and no request is sent.
 - **Dropping** saves the move. The booking stays at the new spot, and a light grey veil with a spinner covers the
   calendar until the save finishes, so nothing else can be changed meanwhile. If the save fails, the booking returns to its old spot and the edit form opens with the dropped date and
   times and the server's error, including the suggested start on a conflict.
