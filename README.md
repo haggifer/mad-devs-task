@@ -1,36 +1,251 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Meeting room booking
 
-## Getting Started
+A booking interface for one meeting room within a working day (09:00–18:00): pick a date, see its bookings, create,
+edit, move and delete them.
 
-First, run the development server:
+## How to run
+
+Requirements: Node.js 20 or later and pnpm 11.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev          # http://localhost:3000
+pnpm test         # unit and integration tests (Vitest)
+pnpm typecheck
+pnpm lint
+pnpm build        # production build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The mock API runs in the browser as a service worker, so the app needs a browser that allows service workers on the
+page's origin (any current desktop or mobile browser on `localhost` or HTTPS). On the first visit the app fills the
+browser's `localStorage` with sample bookings; clear the site's data to start over.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Status
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Done:** the month grid with sideways scrolling, unavailable, loading and empty states; creating, editing, moving
+  by drag and deleting bookings; every business rule checked in the UI and again by the mock API; conflict handling
+  with a suggested start; the forced-conflict demo switch; the range request; polling; layouts for every target
+  viewport; unit and integration tests.
+- **Not done:** end-to-end tests (Playwright with axe), a button to reset the sample data, keyboard dragging (the form
+  covers every task instead), a deployed demo link.
+- **Time spent:** _to be filled in._
 
-## Learn More
+## Tech stack
 
-To learn more about Next.js, take a look at the following resources:
+| Concern | Choice | Notes |
+|---------|--------|-------|
+| Language | TypeScript (strict) | |
+| Framework | Next.js 16 (App Router), React 19 | One page. The booking UI renders in the browser only, because the mock API, the stored data and the current time all live there. |
+| UI components | Ant Design 6 | `ru_RU` locale, `@ant-design/nextjs-registry`. Forms, date and time pickers, modal, notifications, switch, spinner. |
+| Styling | antd-style, Bootstrap utility classes (`bootstrap-utilities.css` only) | Utility classes for simple layout, `createStyles` with antd tokens for the rest. All colours come from antd's theme tokens. |
+| Calendar grid | EventCalendar (`@event-calendar/react`, MIT) | Its `columnWidth` gives fixed-width day columns that scroll sideways, and it handles clicks, dragging with 15-minute snapping, drop checks and the now line. FullCalendar (`dayMinWidth`) and DayPilot (fixed column width) charge for fixed-width columns. See [Calendar grid](#calendar-grid). |
+| Dates in the UI | Day.js | Required by antd's pickers. The booking rules work on `YYYY-MM-DD` and `HH:mm` strings and minutes since midnight, so they need no date library. |
+| HTTP client | Axios | One instance with one error normaliser: conflict, not found, validation, network, unknown. |
+| Server state | TanStack Query | One query per displayed month range. See [Loading and staying in sync](#loading-and-staying-in-sync). |
+| Client state | Zustand | The forced-conflict demo switch. The chosen date lives in the URL (`?date=YYYY-MM-DD`). |
+| Forms | react-hook-form + Zod (`@hookform/resolvers`) | The form and the mock API use the same schema and rule functions. |
+| Mock API | MSW 3 (browser worker), data in `localStorage` | The app mounts only after the worker has started. The worker also runs in a deployed demo, which has no other back end. A real API would replace it without changes to the UI. |
+| Tests | Vitest + React Testing Library + user-event, jsdom | MSW's Node server answers with the same handlers as the browser worker. |
+| Tooling | pnpm, ESLint, Prettier | |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Development was test-driven for the booking rules, the date helpers, the sample data, the mock API and the API layer:
+each got failing tests first. The form, the calendar's event mapping and the new-booking defaults have tests as well.
+jsdom does no layout, so the drag gesture and the sizes were checked in a real browser instead (see
+[Target viewports](#target-viewports)).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project structure
 
-## Deploy on Vercel
+```text
+app/            Next.js routes: root layout, page, providers, the gate that starts the mock API
+client/         everything that runs as the UI
+  api/          Axios instance, error normaliser, booking resource functions, query keys
+  components/   calendar, booking form, page with toolbar, demo switch, spinner
+  hooks/        query and mutation hooks, current time, calendar row height
+  contexts/stores/  Zustand store for the demo switch
+mock-server/    MSW handlers, localStorage repository, sample data, browser worker setup
+shared/         booking types, API error types, Zod schemas, pure booking rules, date and time helpers, constants
+test/           test helpers: mock API on MSW's Node server, render with providers
+public/         mockServiceWorker.js
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **Imports go one way.** `client` and `mock-server` both import from `shared`. Neither imports from the other; only
+  `app/MockApiGate.tsx` starts the worker. An ESLint rule enforces this.
+- **The booking rules are pure functions** in `shared` that take the current time as an argument, so tests pin time
+  without fake timers.
+- **The demo switch reaches the mock API as a request header** (`X-Mock-Force-Conflict`) that the API layer adds while
+  the switch is on. A real API would ignore it.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Calendar grid
+
+### Layout
+
+- **One month at a time, scrolled freely sideways.** The grid shows the whole weeks that cover one calendar month:
+  from the Monday on or before the 1st to the Sunday on or after the last day, 5 or 6 weeks. Each day is a column of
+  fixed width, and the row of days scrolls without snapping. The hour labels stay pinned on the left, so the time
+  stays readable after scrolling. Buttons move to the previous or next month.
+- **Opening a date.** On load the grid opens the current month and scrolls to today. Picking a date opens its month
+  and scrolls to that day; «Сегодня» does the same for today. The chosen date is kept in the URL (`?date=`).
+- **Weeks are marked.** Each Monday column has a stronger left border. Day headers show the weekday, the date and the
+  month; the toolbar shows the month name on wider screens.
+- **Weekends and the past are shown as unavailable.** Saturdays, Sundays, past days and the part of today before the
+  current time share one hatched background and take no clicks. Past bookings stay visible in grey and read-only.
+- **Days whose bookings have not loaded yet** have a plain grey background with a spinner in the column. Weekends
+  never show it, because they can hold no bookings.
+- **Empty state.** A month with no bookings says so in the toolbar.
+- **A line marks the current time** in today's column and moves every minute.
+- **Grid lines** are drawn every 30 minutes; times snap to 15 minutes.
+
+### Sizes
+
+Sizes come from the font size and the layout, not from the screen. A cell never shrinks below its minimum.
+
+| | Minimum | Maximum | Between the two |
+|---|---|---|---|
+| Hour row height | 2.75rem: a 30-minute booking still fits one line of text | 5rem | The free height divided by nine |
+| Day column width | 6rem: fits the day header and a time range such as «10:00–11:30» | 12rem | The free width divided by seven, so a whole week shows where it fits |
+
+- **Column width** is a CSS `clamp()` passed to EventCalendar's `columnWidth`.
+- **Row height** is measured in JavaScript (`client/hooks/useSlotHeight.ts`), the one visual job not done in CSS:
+  EventCalendar positions bookings in pixels from its numeric `slotHeight` option, so CSS cannot stretch its rows.
+  A `ResizeObserver` on the grid's container recomputes it.
+- **On phones** the toolbar shrinks to two rows: the month name is hidden (the date picker shows the date), and the
+  demo switch and the «Новая бронь» button get short labels.
+- Where the screen is shorter than nine minimum rows (a phone held sideways), the minimum wins and the page scrolls
+  vertically.
+
+### Interactions
+
+- **Click an empty slot** in an available day to open the create form. The start is the clicked 15-minute slot and the
+  end is one hour later, cut at 18:00.
+- **Click a booking** to open the edit form. Finished bookings open read-only.
+- **Drag a booking** to move it, in 15-minute steps, to another time or another day; its duration stays the same. On a
+  touch screen a booking is picked up by a long press, so a swipe still scrolls the grid. Dragging near the edge
+  scrolls the grid. Finished bookings cannot be dragged. Bookings cannot be resized by dragging.
+- **While dragging**, the booking only moves to spots that pass every rule the UI can check: not in the past, not on
+  a weekend, inside working hours, no overlap with a visible booking. On a spot that breaks one, it stays at the last
+  allowed spot, so an invalid drop never sends a request.
+- **Dropping** saves the move in the background. The booking stays at the new spot, lighter and with a spinner, while
+  it saves. If the save fails, the booking returns to its old spot and the edit form opens with the dropped date and
+  times and the server's error, including the suggested start on a conflict.
+- **Keyboard users** create and edit bookings through the «Новая бронь» button and the edit form; dragging is not
+  needed for any task. Bookings in the grid are focusable buttons.
+
+## Loading and staying in sync
+
+- **The API takes a date range.** Besides the given `GET /api/bookings?date=YYYY-MM-DD`, the API answers
+  `GET /api/bookings?from=YYYY-MM-DD&to=YYYY-MM-DD` (both inclusive), so a month's range loads in one request instead
+  of 35–42.
+- **Bookings load by displayed range.** Opening a month loads its whole range in one request; until it arrives, its
+  days show the loading state. The previous and next months are fetched ahead, so moving to them is usually instant.
+- **Polling keeps the grid fresh.** Every 60 seconds the range on screen is fetched again. Polling pauses while the
+  tab is hidden and catches up when the tab regains focus or the connection returns. A month opened again is fetched
+  again if its data is older than 60 seconds.
+- **Every change reloads the bookings at once**, whether it succeeded or failed, so a conflict also shows the latest
+  state.
+- **Errors.** A failed first load shows an error with a retry button above the grid. A failed refresh keeps the last
+  loaded bookings and says so. Network errors and 5xx responses are retried twice; 4xx responses are not.
+- **Why polling is enough.** The server checks every rule on every write, and rule 8 already makes a stale view safe:
+  a booking based on old data gets a conflict, which the UI handles. Polling only shortens the time the grid looks
+  out of date. One room gets few changes, and a minute of delay costs a user at most one conflict message. Pushed
+  updates (server-sent events, WebSockets) would add a server channel and reconnect handling without making any
+  booking more correct. They would be worth it with many people editing at once or a need for instant updates, which
+  this app does not have.
+
+## Target viewports
+
+Every target shows all nine hour rows at once, without vertical scrolling, in portrait orientation. Checked in Chrome
+with the page in frames of each viewport's size, less the browser's own toolbars:
+
+| Device | Viewport (CSS px) | Row height per hour |
+|--------|-------------------|---------------------|
+| Full HD monitor | 1920 × 1080 | 80 px (maximum) |
+| Laptop | 1366 × 768 | 60 px |
+| 10" tablet (iPad 10th gen) | 820 × 1180 | 80 px (maximum) |
+| 7" tablet | 600 × 960 | 80 px (maximum) |
+| Current iPhone (iPhone 17) | 402 × 874 | 66 px |
+| iPhone SE | 375 × 667 | 44 px (minimum) |
+
+## Business rules and design decisions
+
+### Rules from the assignment, as implemented
+
+| # | Rule | How it is applied |
+|---|------|-------------------|
+| 1 | Start and end lie within the working day | 09:00 is a valid start and 18:00 a valid end; both bounds are inclusive. |
+| 2 | `start < end` | Enforced; it also follows from rule 3. |
+| 3 | Minimum duration 30 minutes | Exactly 30 minutes is valid. |
+| 4 | Maximum duration 2 hours | Exactly 2 hours is valid. |
+| 5 | Bookings must not overlap | Touching bounds are allowed: 10:00–11:00 and 11:00–12:00 can both exist. |
+| 6 | No booking in the past | Today: the earliest start is the next time step after the current time. Past dates: nothing can be created. |
+| 7 | An edited booking does not conflict with itself | The booking being edited is left out of the overlap check. |
+| 8 | The server may return a conflict the UI did not expect | The UI shows a message, reloads the bookings and keeps everything the user entered. See [Conflicts](#conflicts). |
+
+The mock API checks every rule again on each create and edit: broken rules get `422` with the list of violations, an
+overlap gets `409`, a missing booking `404`, a malformed request `400`. The UI checks the same rules before
+submitting and maps the API's violations back onto the form fields.
+
+### Decisions on points the assignment leaves open
+
+- **Time step.** Start and end are picked with a 15-minute step. _Asked the employer; this may change._
+- **Bookable days.** Monday to Friday only. Weekends stay in the grid as unavailable days, like past ones, so the week
+  keeps the shape users know from other calendars. Public holidays are not taken into account.
+- **Booking horizon.** No limit on how far ahead a booking can be made.
+- **Timezone.** The whole app works in one timezone: the local time of the user's device. Multi-timezone support is
+  not in the requirements.
+- **One room.** There is no room selection.
+- **Back-to-back bookings.** Allowed even when together they exceed 2 hours (10:00–12:00 and 12:00–14:00). There is no
+  limit on bookings per day.
+- **Access.** No authentication and no roles: anyone can edit or delete any booking that is not finished. There is no
+  organizer field.
+- **Finished bookings.** A booking whose end has passed is read-only: it cannot be edited, moved or deleted. This
+  covers all bookings on past dates.
+- **Bookings in progress.** A booking that has started and not yet ended can be edited and deleted like any other
+  booking. Rule 6 applies to its start only when the start is changed, so the user can extend it, end it early or
+  rename it. The end must stay after the current time, and every other rule still applies.
+- **Moving a booking.** Editing or dragging can change the date and the times. Every rule is checked again.
+- **Title.** Optional, at most 100 characters. A title of spaces only is saved as empty. Bookings without a title are
+  shown as «Без названия».
+- **Deleting.** The user confirms before a booking is deleted.
+- **Interface.** Russian, 24-hour clock, weeks start on Monday.
+
+### Conflicts
+
+- **Message.** A conflict response does not reveal which booking caused it. It tells the user that the time is taken
+  and, when one exists, suggests the earliest start on the same date at or after the requested start where a booking
+  of the same duration satisfies every rule. If there is none, the message says that no free time of this length is
+  left on that date.
+- **Why the conflicting booking is not named.** Today every booking is visible to everyone, so naming it would reveal
+  nothing. The response is shaped for the app's future: once it has authentication and roles, other people's bookings
+  may be private, and a failed request must not expose them.
+- **Applying the suggestion.** The form offers a button that moves the start to the suggested time and keeps the
+  duration. Nothing else in the form changes.
+- **After a conflict.** The bookings are reloaded and the form keeps every value the user entered.
+- **Booking deleted while being edited.** If the booking was deleted in the meantime (for example, from another tab),
+  the user is told so and offered to create a new booking from what they entered.
+- **Edits by others.** Two people editing the same booking at once is not handled specially: there are no users, so
+  the last save wins.
+
+### Demo controls
+
+- **Forced conflict.** A switch makes the server reject every create and edit as a conflict, so rule 8 can be checked
+  in the demo. Deleting is not affected. The same switch is shown in the create and edit forms, so a reviewer can
+  turn it off there and save the booking without losing what was entered. It is off when the app loads.
+- **Suggested time under a forced conflict.** A forced conflict mocks the client and server being out of sync, for
+  example when someone added a booking a moment ago. It exists only to exercise the UI. The server returns a random
+  start on the same date from which a booking of the same duration fits the real bookings and every rule, and the UI
+  suggests it. Nothing extra is stored. While the switch is on, saving at the suggested time fails again.
+
+### Data and sample bookings
+
+- **Storage.** Bookings are stored in the browser's `localStorage` and survive reloads. A production app would keep
+  them on a real server.
+- **Sample data.** On the first load, when nothing is stored yet, the app generates sample bookings relative to the
+  user's current date: every working day from one week before today to two weeks after it gets 1 to 3 bookings of
+  different lengths. Together they take at most half of the working day. Every sample booking satisfies all the rules
+  above.
+- **Latency.** The mock API answers after 400 ms, so loading and saving states are visible.
+
+## Open questions
+
+- **Time step.** Asked the employer whether any minute can be chosen or a fixed step applies. Until they answer, the
+  step is 15 minutes (`TIME_STEP_MINUTES` in `shared/constants.ts`).
