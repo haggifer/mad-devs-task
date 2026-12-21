@@ -21,20 +21,21 @@ import { TimeStepper } from '@/client/components/BookingForm/TimeStepper'
 import type { BookingFormMode, BookingFormRequest, BookingFormValues } from '@/client/components/BookingForm/types'
 import { ConflictSwitch } from '@/client/components/ConflictSwitch'
 import { useBookingMutations } from '@/client/hooks/useBookingMutations'
+import { bookingsQueryOptions } from '@/client/hooks/useBookings'
 import { TIME_STEP_MINUTES, TITLE_MAX_LENGTH } from '@/shared/constants'
 import { createBookingFormSchema, getViolationField } from '@/shared/schemas'
-import { isWeekend } from '@/shared/time'
+import { getMonthRange, isDateString, isWeekend } from '@/shared/time'
 import type { Booking, BookingInput, LocalDateTime, TimeSuggestion } from '@/shared/types'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useQuery } from '@tanstack/react-query'
 import { Alert, App, Button, DatePicker, Form, Input, Modal, Popconfirm, TimePicker } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
-import { useEffect, useId, useState } from 'react'
-import { Controller, useForm, type UseFormSetError } from 'react-hook-form'
+import { useEffect, useId, useRef, useState } from 'react'
+import { Controller, useForm, useWatch, type UseFormSetError } from 'react-hook-form'
 
 interface IProps {
     request: BookingFormRequest
     now: LocalDateTime
-    bookings: Booking[]
     onClose: () => void
 }
 
@@ -58,13 +59,15 @@ interface ServerError {
     operation: ServerOperation
 }
 
+const NO_BOOKINGS: Booking[] = []
+
 const applyViolations = (error: ApiError, setError: UseFormSetError<BookingFormValues>) => {
     for (const violation of error.violations) {
         setError(getViolationField(violation), { message: violation })
     }
 }
 
-export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
+export function BookingFormModal({ request, now, onClose }: IProps) {
     const { notification } = App.useApp()
     const { styles, cx } = useStyles()
     const formId = useId()
@@ -72,6 +75,7 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
     const [serverError, setServerError] = useState<ServerError | null>(
         request.error ? { error: request.error, operation: 'save' } : null,
     )
+    const bookingsRef = useRef(NO_BOOKINGS)
 
     const { createMutation, updateMutation, deleteMutation } = useBookingMutations()
 
@@ -87,10 +91,22 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
         trigger,
         formState: { isValid },
     } = useForm<BookingFormValues, unknown, BookingInput>({
-        resolver: zodResolver(createBookingFormSchema({ now, bookings, original })),
+        // The form's bookings load for whatever date it shows, after the form exists, so the resolver reads the
+        // latest ones at the moment it validates.
+        resolver: (values, context, options) =>
+            zodResolver(createBookingFormSchema({ now, bookings: bookingsRef.current, original }))(
+                values,
+                context,
+                options,
+            ),
         defaultValues: request.values,
         mode: 'onChange',
     })
+
+    const date = useWatch({ control, name: 'date' })
+    const { data: bookings = NO_BOOKINGS } = useQuery(
+        bookingsQueryOptions(getMonthRange(isDateString(date) ? date : now.date)),
+    )
 
     const isDateDisabled = (value: Dayjs) => {
         const day = value.format(DATE_FORMAT)
@@ -195,8 +211,9 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
     }
 
     useEffect(() => {
+        bookingsRef.current = bookings
         void trigger(SCHEDULE_FIELDS)
-    }, [trigger])
+    }, [bookings, trigger])
 
     const footer = [
         ...(original

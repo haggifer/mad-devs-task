@@ -2,7 +2,7 @@ import type { BookingFormValues } from '@/client/components/BookingForm/types'
 import { getAvailableStarts, getEarliestStartMinutes } from '@/shared/booking-rules'
 import { MIN_DURATION_MINUTES, WORKDAY_END_MINUTES, WORKDAY_START_MINUTES } from '@/shared/constants'
 import { addDays, isWeekend, toMinutes, toTime } from '@/shared/time'
-import type { Booking, LocalDateTime } from '@/shared/types'
+import type { Booking, DateRange, LocalDateTime } from '@/shared/types'
 
 const DEFAULT_DURATION_MINUTES = 60
 const SEARCH_DAYS = 14
@@ -21,6 +21,8 @@ export const isSlotBookable = (date: string, start: string, now: LocalDateTime) 
     toMinutes(start) <= WORKDAY_END_MINUTES - MIN_DURATION_MINUTES
 
 export const getSlotValues = (date: string, start: string): BookingFormValues => createValues(date, toMinutes(start))
+
+export const getSearchRange = (today: string): DateRange => ({ from: today, to: addDays(today, SEARCH_DAYS - 1) })
 
 export const getFirstFreeValues = (now: LocalDateTime, bookings: Booking[]): BookingFormValues => {
     for (let offset = 0; offset < SEARCH_DAYS; offset++) {

@@ -1,9 +1,11 @@
+import { createBooking } from '@/client/api/bookings'
 import { BookingFormModal } from '@/client/components/BookingForm/BookingFormModal'
 import type { BookingFormRequest } from '@/client/components/BookingForm/types'
 import { useDemoStore } from '@/client/contexts/stores/demoStore'
-import type { Booking, LocalDateTime } from '@/shared/types'
+import type { Booking, BookingInput, LocalDateTime } from '@/shared/types'
 import { setupMockApi } from '@/test/mock-api'
 import { renderWithProviders } from '@/test/render'
+import type { QueryClient } from '@tanstack/react-query'
 import { screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -13,13 +15,19 @@ const FINISHED: Booking = { id: 'old', date: '2026-12-18', start: '09:00', end: 
 
 setupMockApi({ seed: [EXISTING, FINISHED], now: NOW })
 
-const renderForm = (request: Omit<BookingFormRequest, 'key'>, bookings: Booking[] = []) => {
+const renderForm = (request: Omit<BookingFormRequest, 'key'>) => {
     const onClose = vi.fn()
     const result = renderWithProviders(
-        <BookingFormModal request={{ ...request, key: 1 }} now={NOW} bookings={bookings} onClose={onClose} />,
+        <BookingFormModal request={{ ...request, key: 1 }} now={NOW} onClose={onClose} />,
     )
 
     return { ...result, onClose }
+}
+
+// Books time on the server after the form has loaded its bookings, so only the server knows about the clash.
+const addUnseenBooking = async (queryClient: QueryClient, input: BookingInput) => {
+    await vi.waitFor(() => expect(queryClient.isFetching()).toBe(0))
+    await createBooking(input)
 }
 
 const getFieldLabel = (element: HTMLElement) => element.closest('.ant-form-item')?.querySelector('label')?.textContent
@@ -53,7 +61,7 @@ describe('BookingFormModal', () => {
         ['09:30', '10:30', ['Окончание']],
         ['10:15', '10:45', ['Начало', 'Окончание']],
     ])('shows a taken %s–%s under the field that is taken', async (start, end, takenFields) => {
-        renderForm({ mode: 'create', values: { date: '2026-12-22', start, end, title: '' } }, [EXISTING])
+        renderForm({ mode: 'create', values: { date: '2026-12-22', start, end, title: '' } })
 
         const messages = await screen.findAllByText('Уже занято')
         const fields = messages.map((message) => getFieldLabel(message))
@@ -63,31 +71,33 @@ describe('BookingFormModal', () => {
     })
 
     it('keeps the entered values on a server conflict and applies the suggested start', async () => {
-        const { user, onClose } = renderForm({
+        const { user, queryClient, onClose } = renderForm({
             mode: 'create',
-            values: { date: '2026-12-22', start: '10:30', end: '11:30', title: 'Planning' },
+            values: { date: '2026-12-22', start: '12:30', end: '13:30', title: 'Planning' },
         })
 
+        await addUnseenBooking(queryClient, { date: '2026-12-22', start: '12:00', end: '13:00' })
         await user.click(screen.getByRole('button', { name: 'Сохранить' }))
         const alert = await screen.findByRole('alert')
 
-        expect(alert).toHaveTextContent('Ближайшее свободное начало — вт, 22 декабря, 11:00.')
+        expect(alert).toHaveTextContent('Ближайшее свободное начало — вт, 22 декабря, 13:00.')
         expect(screen.getByLabelText('Название')).toHaveValue('Planning')
 
-        await user.click(within(alert).getByRole('button', { name: 'Перенести на 11:00' }))
+        await user.click(within(alert).getByRole('button', { name: 'Перенести на 13:00' }))
 
         expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-        expect(screen.getByLabelText('Начало')).toHaveValue('11:00')
-        expect(screen.getByLabelText('Окончание')).toHaveValue('12:00')
+        expect(screen.getByLabelText('Начало')).toHaveValue('13:00')
+        expect(screen.getByLabelText('Окончание')).toHaveValue('14:00')
         expect(onClose).not.toHaveBeenCalled()
     })
 
     it('clears the server error once the schedule changes', async () => {
-        const { user } = renderForm({
+        const { user, queryClient } = renderForm({
             mode: 'create',
-            values: { date: '2026-12-22', start: '10:30', end: '11:30', title: '' },
+            values: { date: '2026-12-22', start: '12:30', end: '13:30', title: '' },
         })
 
+        await addUnseenBooking(queryClient, { date: '2026-12-22', start: '12:00', end: '13:00' })
         await user.click(screen.getByRole('button', { name: 'Сохранить' }))
         await screen.findByRole('alert')
         await user.click(screen.getByRole('button', { name: 'Окончание: на 15 минут позже' }))

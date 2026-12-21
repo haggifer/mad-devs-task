@@ -4,7 +4,12 @@ import { toApiError } from '@/client/api/api-error'
 import { BookingCalendar } from '@/client/components/BookingCalendar/BookingCalendar'
 import { BookingFormModal } from '@/client/components/BookingForm/BookingFormModal'
 import type { BookingFormRequest, BookingFormValues } from '@/client/components/BookingForm/types'
-import { getFirstFreeValues, getSlotValues, isSlotBookable } from '@/client/components/BookingPage/booking-defaults'
+import {
+    getFirstFreeValues,
+    getSearchRange,
+    getSlotValues,
+    isSlotBookable,
+} from '@/client/components/BookingPage/booking-defaults'
 import { BookingToolbar } from '@/client/components/BookingPage/BookingToolbar'
 import { useBookingMutations } from '@/client/hooks/useBookingMutations'
 import { bookingsQueryOptions, useBookings } from '@/client/hooks/useBookings'
@@ -59,6 +64,7 @@ const BookingScreen = ({ now }: IProps) => {
 
     const range = getMonthRange(selectedDate)
     const { bookings, isLoading, loadError, refreshError, refetch } = useBookings(range)
+    const { bookings: upcomingBookings } = useBookings(getSearchRange(now.date))
     usePrefetchQuery(bookingsQueryOptions(getMonthRange(getMonthStart(selectedDate, -1))))
     usePrefetchQuery(bookingsQueryOptions(getMonthRange(getMonthStart(selectedDate, 1))))
     const { updateMutation } = useBookingMutations()
@@ -132,7 +138,7 @@ const BookingScreen = ({ now }: IProps) => {
                 today={now.date}
                 onDateChange={handleDateChange}
                 onMonthChange={handleMonthChange}
-                onCreate={() => openForm({ mode: 'create', values: getFirstFreeValues(now, bookings) })}
+                onCreate={() => openForm({ mode: 'create', values: getFirstFreeValues(now, upcomingBookings) })}
             />
             {loadError ? (
                 <Alert
@@ -168,7 +174,6 @@ const BookingScreen = ({ now }: IProps) => {
                     key={formRequest.key}
                     request={formRequest}
                     now={now}
-                    bookings={bookings}
                     onClose={() => setFormRequest(null)}
                 />
             ) : null}
