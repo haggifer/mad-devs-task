@@ -114,15 +114,16 @@ Each case shows a message under the field at once, and «Сохранить» is
 ## 11. Server conflicts (rule 8)
 
 1. Turn on «Имитировать конфликт» in the toolbar. Create a valid booking: the form stays open with
-   «Это время уже занято. Ближайшее свободное начало — HH:mm», keeps every value, and the grid reloads.
-2. Press «Перенести на HH:mm»: the start moves there and the duration is kept. Saving fails again while the switch is
+   «Это время уже занято. Ближайшее свободное начало — вт, 22 декабря, HH:mm», keeps every value, and the grid reloads.
+2. Press «Перенести на HH:mm»: the start moves there and the duration is kept. A suggestion on another day reads
+   «Перенести на 23 декабря, HH:mm» and moves the date too. Saving fails again while the switch is
    on.
 3. Turn the switch off inside the form and save: it succeeds.
 4. With the switch on, drag a booking: after the veil, the booking returns to its old spot and the edit form opens
    with the dropped date and times and the conflict message.
 5. With the switch off, overlap a booking the grid doesn't show yet (create one in another tab, then save an
    overlapping one in the first tab without reloading): the real conflict suggests the earliest free start at or after
-   the requested one, or says none is left.
+   the requested one, or the first free start on a following working day when that day is full.
 6. Delete a booking in another tab, then save an edit of it in the first: «Эту бронь уже удалили» with «Создать новую
    с этими данными», which saves it as a new booking.
 7. The switch is off after a reload; deleting ignores it.

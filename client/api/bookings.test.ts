@@ -40,7 +40,11 @@ describe('booking resource functions', () => {
         const error = await catchError(createBooking({ date: '2026-12-22', start: '10:30', end: '11:30' }))
 
         expect(error).toBeInstanceOf(ApiError)
-        expect(error).toMatchObject({ kind: ApiErrorKind.Conflict, status: 409, suggestedStart: '11:00' })
+        expect(error).toMatchObject({
+            kind: ApiErrorKind.Conflict,
+            status: 409,
+            suggestion: { date: '2026-12-22', start: '11:00' },
+        })
     })
 
     it('send the forced-conflict header while the demo switch is on', async () => {

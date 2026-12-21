@@ -70,7 +70,7 @@ describe('BookingFormModal', () => {
         await user.click(screen.getByRole('button', { name: 'Сохранить' }))
         const alert = await screen.findByRole('alert')
 
-        expect(alert).toHaveTextContent('Ближайшее свободное начало — 11:00')
+        expect(alert).toHaveTextContent('Ближайшее свободное начало — вт, 22 декабря, 11:00.')
         expect(screen.getByLabelText('Название')).toHaveValue('Planning')
 
         await user.click(within(alert).getByRole('button', { name: 'Перенести на 11:00' }))

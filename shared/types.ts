@@ -43,9 +43,14 @@ export enum ApiErrorCode {
     Validation = 'VALIDATION',
 }
 
+export interface TimeSuggestion {
+    date: string
+    start: string
+}
+
 export interface ApiErrorBody {
     code: ApiErrorCode
     message: string
     violations?: RuleViolation[]
-    suggestedStart?: string | null
+    suggestion?: TimeSuggestion | null
 }

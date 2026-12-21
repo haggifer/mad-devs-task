@@ -1,8 +1,8 @@
 import type { BookingRepository } from '@/mock-server/repository'
 import { getAvailableStarts, getRuleViolations, isBookingFinished } from '@/shared/booking-rules'
-import { FORCE_CONFLICT_HEADER } from '@/shared/constants'
+import { FORCE_CONFLICT_HEADER, SUGGESTION_SEARCH_DAYS } from '@/shared/constants'
 import { parseBookingInput, parseBookingPatch } from '@/shared/schemas'
-import { isDateString, toMinutes } from '@/shared/time'
+import { addDays, isDateString, toMinutes } from '@/shared/time'
 import {
     ApiErrorCode,
     RuleViolation,
@@ -11,6 +11,7 @@ import {
     type BookingInput,
     type DateRange,
     type LocalDateTime,
+    type TimeSuggestion,
 } from '@/shared/types'
 import { delay } from 'msw'
 import { http, HttpResponse } from 'msw/http'
@@ -64,26 +65,38 @@ export const createBookingHandlers = ({ repository, getNow, random, latencyMs }:
     const getOthers = (date: string, excludeId?: string) =>
         repository.listDate(date).filter((booking) => booking.id !== excludeId)
 
-    const getEarliestStartFrom = (input: BookingInput, excludeId?: string) => {
-        const starts = getAvailableStarts(input.date, getDuration(input), {
-            now: getNow(),
-            bookings: getOthers(input.date, excludeId),
-        })
+    const getFreeStarts = (date: string, input: BookingInput, excludeId?: string) =>
+        getAvailableStarts(date, getDuration(input), { now: getNow(), bookings: getOthers(date, excludeId) })
 
-        return starts.find((start) => start >= input.start) ?? null
+    const getLaterDaySuggestion = (input: BookingInput, excludeId?: string): TimeSuggestion | null => {
+        for (let offset = 1; offset <= SUGGESTION_SEARCH_DAYS; offset++) {
+            const date = addDays(input.date, offset)
+            const [start] = getFreeStarts(date, input, excludeId)
+
+            if (start) {
+                return { date, start }
+            }
+        }
+
+        return null
     }
 
-    const getRandomStart = (input: BookingInput, excludeId?: string) => {
-        const starts = getAvailableStarts(input.date, getDuration(input), {
-            now: getNow(),
-            bookings: getOthers(input.date, excludeId),
-        }).filter((start) => start !== input.start)
+    const getEarliestSuggestion = (input: BookingInput, excludeId?: string) => {
+        const start = getFreeStarts(input.date, input, excludeId).find((free) => free >= input.start)
 
-        return starts.length ? starts[Math.floor(random() * starts.length)] : null
+        return start ? { date: input.date, start } : getLaterDaySuggestion(input, excludeId)
     }
 
-    const respondConflict = (suggestedStart: string | null) =>
-        respondWithError(409, { code: ApiErrorCode.Conflict, message: 'The time is taken', suggestedStart })
+    const getRandomSuggestion = (input: BookingInput, excludeId?: string) => {
+        const starts = getFreeStarts(input.date, input, excludeId).filter((start) => start !== input.start)
+
+        return starts.length
+            ? { date: input.date, start: starts[Math.floor(random() * starts.length)] }
+            : getLaterDaySuggestion(input, excludeId)
+    }
+
+    const respondConflict = (suggestion: TimeSuggestion | null) =>
+        respondWithError(409, { code: ApiErrorCode.Conflict, message: 'The time is taken', suggestion })
 
     const getSaveError = ({ input, original, isConflictForced }: SaveRequest) => {
         const violations = getRuleViolations(input, {
@@ -102,10 +115,10 @@ export const createBookingHandlers = ({ repository, getNow, random, latencyMs }:
         }
 
         if (isConflictForced) {
-            return respondConflict(getRandomStart(input, original?.id))
+            return respondConflict(getRandomSuggestion(input, original?.id))
         }
 
-        return violations.length ? respondConflict(getEarliestStartFrom(input, original?.id)) : null
+        return violations.length ? respondConflict(getEarliestSuggestion(input, original?.id)) : null
     }
 
     const respondFinished = () =>

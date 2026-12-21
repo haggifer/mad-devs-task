@@ -79,13 +79,19 @@ describe('POST /api/bookings', () => {
         const response = await send('POST', '/bookings', { date: '2026-12-22', start: '10:30', end: '11:30' })
 
         expect(response.status).toBe(409)
-        expect(await response.json()).toMatchObject({ code: ApiErrorCode.Conflict, suggestedStart: '11:00' })
+        expect(await response.json()).toMatchObject({
+            code: ApiErrorCode.Conflict,
+            suggestion: { date: '2026-12-22', start: '11:00' },
+        })
     })
 
-    it('suggests nothing when no later start fits', async () => {
+    it('suggests the first free start of the next working day when no later start fits that day', async () => {
         const response = await send('POST', '/bookings', { date: '2026-12-22', start: '15:00', end: '17:00' })
 
-        expect(await response.json()).toMatchObject({ code: ApiErrorCode.Conflict, suggestedStart: null })
+        expect(await response.json()).toMatchObject({
+            code: ApiErrorCode.Conflict,
+            suggestion: { date: '2026-12-23', start: '09:00' },
+        })
     })
 
     it('answers broken rules with 422 and the violations', async () => {
@@ -115,7 +121,7 @@ describe('POST /api/bookings', () => {
 
         expect(response.status).toBe(409)
         expect(body.code).toBe(ApiErrorCode.Conflict)
-        expect(body.suggestedStart).toBe('09:00')
+        expect(body.suggestion).toEqual({ date: '2026-12-22', start: '09:00' })
     })
 })
 

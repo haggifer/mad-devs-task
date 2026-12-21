@@ -1,7 +1,7 @@
 'use client'
 
 import { ApiErrorKind, toApiError, type ApiError } from '@/client/api/api-error'
-import { getSaveErrorMessage, getViolationMessage } from '@/client/components/BookingForm/messages'
+import { getSaveErrorMessage, getSuggestionLabel, getViolationMessage } from '@/client/components/BookingForm/messages'
 import { useStyles } from '@/client/components/BookingForm/styles'
 import {
     END_DISABLED_TIME,
@@ -19,7 +19,7 @@ import { useBookingMutations } from '@/client/hooks/useBookingMutations'
 import { TIME_STEP_MINUTES, TITLE_MAX_LENGTH } from '@/shared/constants'
 import { createBookingFormSchema, getViolationField } from '@/shared/schemas'
 import { isWeekend } from '@/shared/time'
-import type { Booking, BookingInput, LocalDateTime } from '@/shared/types'
+import type { Booking, BookingInput, LocalDateTime, TimeSuggestion } from '@/shared/types'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Alert, App, Button, DatePicker, Form, Input, Modal, Popconfirm, TimePicker } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
@@ -91,11 +91,12 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
         revalidateSchedule()
     }
 
-    const handleApplySuggestion = (suggestedStart: string) => {
+    const handleApplySuggestion = (suggestion: TimeSuggestion) => {
         const { start, end } = getValues()
 
-        setValue('start', suggestedStart)
-        setValue('end', shiftEnd(start, suggestedStart, end))
+        setValue('date', suggestion.date)
+        setValue('start', suggestion.start)
+        setValue('end', shiftEnd(start, suggestion.start, end))
         revalidateSchedule()
         setServerError(null)
     }
@@ -144,12 +145,12 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
     }
 
     const renderErrorAction = (error: ApiError) => {
-        if (error.kind === ApiErrorKind.Conflict && error.suggestedStart) {
-            const suggestedStart = error.suggestedStart
+        if (error.kind === ApiErrorKind.Conflict && error.suggestion) {
+            const suggestion = error.suggestion
 
             return (
-                <Button size="small" onClick={() => handleApplySuggestion(suggestedStart)}>
-                    Перенести на {suggestedStart}
+                <Button size="small" onClick={() => handleApplySuggestion(suggestion)}>
+                    {getSuggestionLabel(suggestion, getValues('date'))}
                 </Button>
             )
         }

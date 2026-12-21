@@ -230,14 +230,15 @@ submitting and maps the API's violations back onto the form fields.
 ### Conflicts
 
 - **Message.** A conflict response does not reveal which booking caused it. It tells the user that the time is taken
-  and, when one exists, suggests the earliest start on the same date at or after the requested start where a booking
-  of the same duration satisfies every rule. If there is none, the message says that no free time of this length is
-  left on that date.
+  and suggests where a booking of the same duration would fit every rule: the earliest start on the same date at or
+  after the requested start, otherwise the first free start on the following working days, up to 30 days ahead. The
+  suggestion comes with its date (`suggestion: { date, start }`), and the message shows it, e.g. «Ближайшее свободное
+  начало — ср, 23 декабря, 09:00». If nothing fits within 30 days, the message says so.
 - **Why the conflicting booking is not named.** Today every booking is visible to everyone, so naming it would reveal
   nothing. The response is shaped for the app's future: once it has authentication and roles, other people's bookings
   may be private, and a failed request must not expose them.
-- **Applying the suggestion.** The form offers a button that moves the start to the suggested time and keeps the
-  duration. Nothing else in the form changes.
+- **Applying the suggestion.** The form offers a button that moves the booking to the suggested date and start and
+  keeps the duration. Nothing else in the form changes.
 - **After a conflict.** The bookings are reloaded and the form keeps every value the user entered.
 - **Booking deleted while being edited.** If the booking was deleted in the meantime (for example, from another tab),
   the user is told so and offered to create a new booking from what they entered.
@@ -251,8 +252,8 @@ submitting and maps the API's violations back onto the form fields.
   turn it off there and save the booking without losing what was entered. It is off when the app loads.
 - **Suggested time under a forced conflict.** A forced conflict mocks the client and server being out of sync, for
   example when someone added a booking a moment ago. It exists only to exercise the UI. The server returns a random
-  start on the same date from which a booking of the same duration fits the real bookings and every rule, and the UI
-  suggests it. Nothing extra is stored. While the switch is on, saving at the suggested time fails again.
+  start on the same date (or, if none is free, the first one on the following working days) from which a booking of
+  the same duration fits the real bookings and every rule, and the UI suggests it. Nothing extra is stored. While the switch is on, saving at the suggested time fails again.
 
 ### Data and sample bookings
 

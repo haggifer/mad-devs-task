@@ -1,4 +1,4 @@
-import { ApiErrorCode, type ApiErrorBody, type RuleViolation } from '@/shared/types'
+import { ApiErrorCode, type ApiErrorBody, type RuleViolation, type TimeSuggestion } from '@/shared/types'
 import { isAxiosError } from 'axios'
 
 export enum ApiErrorKind {
@@ -12,7 +12,7 @@ export enum ApiErrorKind {
 interface ApiErrorDetails {
     status?: number
     violations?: RuleViolation[]
-    suggestedStart?: string | null
+    suggestion?: TimeSuggestion | null
 }
 
 const KIND_BY_CODE: Record<ApiErrorCode, ApiErrorKind> = {
@@ -25,7 +25,7 @@ export class ApiError extends Error {
     readonly kind: ApiErrorKind
     readonly status?: number
     readonly violations: RuleViolation[]
-    readonly suggestedStart: string | null
+    readonly suggestion: TimeSuggestion | null
 
     constructor(kind: ApiErrorKind, message: string, details: ApiErrorDetails = {}) {
         super(message)
@@ -33,7 +33,7 @@ export class ApiError extends Error {
         this.kind = kind
         this.status = details.status
         this.violations = details.violations ?? []
-        this.suggestedStart = details.suggestedStart ?? null
+        this.suggestion = details.suggestion ?? null
     }
 
     get isTransient() {
@@ -66,6 +66,6 @@ export const toApiError = (error: unknown): ApiError => {
     return new ApiError(KIND_BY_CODE[data.code], data.message, {
         status,
         violations: data.violations,
-        suggestedStart: data.suggestedStart,
+        suggestion: data.suggestion,
     })
 }

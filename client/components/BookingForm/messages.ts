@@ -1,6 +1,11 @@
 import { ApiErrorKind, type ApiError } from '@/client/api/api-error'
-import { MAX_DURATION_MINUTES, MIN_DURATION_MINUTES, TIME_STEP_MINUTES } from '@/shared/constants'
-import { RuleViolation } from '@/shared/types'
+import {
+    MAX_DURATION_MINUTES,
+    MIN_DURATION_MINUTES,
+    SUGGESTION_SEARCH_DAYS,
+    TIME_STEP_MINUTES,
+} from '@/shared/constants'
+import { RuleViolation, type TimeSuggestion } from '@/shared/types'
 
 export const VIOLATION_MESSAGES: Record<RuleViolation, string> = {
     [RuleViolation.InvalidFormat]: 'Укажите дату и время',
@@ -16,15 +21,25 @@ export const VIOLATION_MESSAGES: Record<RuleViolation, string> = {
     [RuleViolation.EndOverlap]: 'Уже занято',
 }
 
+const SUGGESTION_DATE_FORMAT = new Intl.DateTimeFormat('ru', { weekday: 'short', day: 'numeric', month: 'long' })
+const SUGGESTION_BUTTON_DATE_FORMAT = new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'long' })
+
+const formatDate = (format: Intl.DateTimeFormat, date: string) => format.format(new Date(`${date}T00:00:00`))
+
 export const getViolationMessage = (value: string) =>
     Object.hasOwn(VIOLATION_MESSAGES, value) ? VIOLATION_MESSAGES[value as RuleViolation] : value
+
+export const getSuggestionLabel = ({ date, start }: TimeSuggestion, currentDate: string) =>
+    date === currentDate
+        ? `Перенести на ${start}`
+        : `Перенести на ${formatDate(SUGGESTION_BUTTON_DATE_FORMAT, date)}, ${start}`
 
 export const getSaveErrorMessage = (error: ApiError) => {
     switch (error.kind) {
         case ApiErrorKind.Conflict:
-            return error.suggestedStart
-                ? `Это время уже занято. Ближайшее свободное начало — ${error.suggestedStart}.`
-                : 'Это время уже занято, и в этот день не осталось свободного времени такой длительности.'
+            return error.suggestion
+                ? `Это время уже занято. Ближайшее свободное начало — ${formatDate(SUGGESTION_DATE_FORMAT, error.suggestion.date)}, ${error.suggestion.start}.`
+                : `Это время уже занято, и свободного времени такой длительности нет в ближайшие ${SUGGESTION_SEARCH_DAYS} дней.`
         case ApiErrorKind.NotFound:
             return 'Эту бронь уже удалили.'
         case ApiErrorKind.Validation:
