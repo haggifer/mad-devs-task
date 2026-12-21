@@ -102,13 +102,13 @@ describe('BookingFormModal', () => {
         await vi.waitFor(() => expect(onClose).toHaveBeenCalled())
     })
 
-    it('opens a finished booking read-only', () => {
+    it('refuses to save a booking that finished while the form was open', async () => {
         const finished: Booking = { id: 'old', date: '2026-12-18', start: '09:00', end: '10:00' }
+        const { user, onClose } = renderForm({ mode: 'edit', values: { ...finished, title: '' }, original: finished })
 
-        renderForm({ mode: 'edit', values: { ...finished, title: '' }, original: finished })
+        await user.click(screen.getByRole('button', { name: 'Сохранить' }))
 
-        expect(screen.getByText('Завершённая бронь')).toBeInTheDocument()
-        expect(screen.queryByRole('button', { name: 'Сохранить' })).not.toBeInTheDocument()
-        expect(screen.queryByRole('button', { name: 'Удалить' })).not.toBeInTheDocument()
+        expect(await screen.findByText('Завершённую бронь нельзя изменить')).toBeInTheDocument()
+        expect(onClose).not.toHaveBeenCalled()
     })
 })

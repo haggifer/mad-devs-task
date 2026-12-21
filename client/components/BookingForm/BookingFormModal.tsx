@@ -12,7 +12,6 @@ import {
 import type { BookingFormMode, BookingFormRequest, BookingFormValues } from '@/client/components/BookingForm/types'
 import { ConflictSwitch } from '@/client/components/ConflictSwitch'
 import { useBookingMutations } from '@/client/hooks/useBookingMutations'
-import { isBookingFinished } from '@/shared/booking-rules'
 import { TIME_STEP_MINUTES, TITLE_MAX_LENGTH } from '@/shared/constants'
 import { createBookingFormSchema, getViolationField } from '@/shared/schemas'
 import { isWeekend } from '@/shared/time'
@@ -58,7 +57,6 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
     const { createMutation, updateMutation, deleteMutation } = useBookingMutations()
 
     const original = mode === 'edit' ? request.original : undefined
-    const isReadOnly = Boolean(original && isBookingFinished(original, now))
     const isPending = createMutation.isPending || updateMutation.isPending || deleteMutation.isPending
 
     const { control, handleSubmit, setError, setValue, clearErrors, getValues } = useForm<
@@ -158,7 +156,7 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
     }
 
     const footer = [
-        ...(original && !isReadOnly
+        ...(original
             ? [
                   <Popconfirm
                       key="delete"
@@ -175,27 +173,23 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
               ]
             : []),
         <Button key="cancel" onClick={onClose}>
-            {isReadOnly ? 'Закрыть' : 'Отмена'}
+            Отмена
         </Button>,
-        ...(isReadOnly
-            ? []
-            : [
-                  <Button
-                      key="submit"
-                      type="primary"
-                      htmlType="submit"
-                      form={formId}
-                      disabled={isPending}
-                      loading={createMutation.isPending || updateMutation.isPending}
-                  >
-                      Сохранить
-                  </Button>,
-              ]),
+        <Button
+            key="submit"
+            type="primary"
+            htmlType="submit"
+            form={formId}
+            disabled={isPending}
+            loading={createMutation.isPending || updateMutation.isPending}
+        >
+            Сохранить
+        </Button>,
     ]
 
     return (
-        <Modal open title={isReadOnly ? 'Завершённая бронь' : TITLES[mode]} footer={footer} onCancel={onClose}>
-            <Form layout="vertical" component={false} disabled={isReadOnly}>
+        <Modal open title={TITLES[mode]} footer={footer} onCancel={onClose}>
+            <Form layout="vertical" component={false}>
                 <form id={formId} noValidate onSubmit={handleSubmit(handleValidSubmit)}>
                     {serverError ? (
                         <Alert
@@ -206,6 +200,28 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
                             action={renderErrorAction(serverError)}
                         />
                     ) : null}
+                    <Controller
+                        control={control}
+                        name="title"
+                        render={({ field, fieldState }) => (
+                            <Form.Item
+                                label="Название"
+                                htmlFor={`${formId}-title`}
+                                validateStatus={fieldState.error ? 'error' : undefined}
+                                help={fieldState.error ? 'Не длиннее 100 символов' : null}
+                            >
+                                <Input
+                                    id={`${formId}-title`}
+                                    placeholder="Без названия"
+                                    maxLength={TITLE_MAX_LENGTH}
+                                    showCount
+                                    value={field.value ?? ''}
+                                    onChange={field.onChange}
+                                    onBlur={field.onBlur}
+                                />
+                            </Form.Item>
+                        )}
+                    />
                     <Controller
                         control={control}
                         name="date"
@@ -275,31 +291,9 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
                             )}
                         />
                     </div>
-                    <Controller
-                        control={control}
-                        name="title"
-                        render={({ field, fieldState }) => (
-                            <Form.Item
-                                label="Название"
-                                htmlFor={`${formId}-title`}
-                                validateStatus={fieldState.error ? 'error' : undefined}
-                                help={fieldState.error ? 'Не длиннее 100 символов' : null}
-                            >
-                                <Input
-                                    id={`${formId}-title`}
-                                    placeholder="Без названия"
-                                    maxLength={TITLE_MAX_LENGTH}
-                                    showCount
-                                    value={field.value ?? ''}
-                                    onChange={field.onChange}
-                                    onBlur={field.onBlur}
-                                />
-                            </Form.Item>
-                        )}
-                    />
                 </form>
             </Form>
-            {isReadOnly ? null : <ConflictSwitch />}
+            <ConflictSwitch />
         </Modal>
     )
 }
