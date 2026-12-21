@@ -156,6 +156,12 @@ export const useStyles = createStyles(({ token, css }) => ({
             overflow-wrap: anywhere;
             hyphens: auto;
         }
+
+        /* antd decides a title is cut by appending an empty <em> and checking that its box stays inside the title.
+           With a line height below the font's own height that box sticks out of every title, even one that fits. */
+        &.ant-typography > em:empty {
+            font-size: 0;
+        }
     `,
     overlay: css`
         position: absolute;
