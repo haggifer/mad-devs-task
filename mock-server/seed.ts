@@ -7,21 +7,26 @@ type Random = () => number
 const DAYS_BEFORE = 7
 const DAYS_AFTER = 14
 const MIN_DAYS_FOR_TWO_LONG = 4
-const LONG_DAY_PLAN = [120, 30, 30]
+const LONG_DAY_PLAN = [120]
 const COVERING_PLANS = [
-    [30, 60, 90],
-    [45, 45, 90],
+    [90, 30],
+    [60, 45],
 ]
 const SHORT_DAY_PLANS = [
-    [30, 60, 90],
-    [45, 45, 90],
-    [60, 60, 60],
-    [30, 30, 30, 90],
-    [30, 30, 60, 60],
-    [30, 45, 45, 60],
-    [45, 45, 45, 45],
-    [30, 30, 30, 45, 45],
-    [30, 30, 30, 30, 60],
+    [60],
+    [90],
+    [30, 30],
+    [45, 30],
+    [45, 45],
+    [60, 30],
+    [60, 45],
+    [60, 60],
+    [90, 30],
+    [30, 30, 30],
+    [45, 30, 30],
+    [45, 45, 30],
+    [60, 30, 30],
+    [30, 30, 30, 30],
 ]
 const UNTITLED_SHARE = 0.2
 const SAMPLE_TITLES = [

@@ -7,7 +7,8 @@ import { describe, expect, it } from 'vitest'
 const TODAY = '2026-12-21'
 const LONG_AGO = { date: '2000-01-01', minutes: 0 }
 const SEEDS = [1, 2, 3, 42, 1234]
-const DAILY_MINUTES = 180
+const MIN_DAILY_MINUTES = 60
+const MAX_DAILY_MINUTES = 120
 const WEEKLY_DURATIONS = [30, 45, 60, 90, 120]
 const MIN_DAYS_FOR_EVERY_DURATION = 3
 
@@ -29,15 +30,17 @@ const getWorkingDays = () =>
 const generate = (seed: number) => generateSampleBookings(TODAY, createSeededRandom(seed))
 
 describe('generateSampleBookings', () => {
-    it.each(SEEDS)('books 3 hours in 3 to 5 bookings on every working day in range (seed %i)', (seed) => {
+    it.each(SEEDS)('books 1 to 2 hours in 1 to 4 bookings on every working day in range (seed %i)', (seed) => {
         const byDate = Map.groupBy(generate(seed), (booking) => booking.date)
 
         expect([...byDate.keys()].sort()).toEqual(getWorkingDays())
 
         for (const dayBookings of byDate.values()) {
-            expect(dayBookings.length).toBeGreaterThanOrEqual(3)
-            expect(dayBookings.length).toBeLessThanOrEqual(5)
-            expect(dayBookings.reduce((sum, booking) => sum + getLength(booking), 0)).toBe(DAILY_MINUTES)
+            const total = dayBookings.reduce((sum, booking) => sum + getLength(booking), 0)
+
+            expect(dayBookings.length).toBeLessThanOrEqual(4)
+            expect(total).toBeGreaterThanOrEqual(MIN_DAILY_MINUTES)
+            expect(total).toBeLessThanOrEqual(MAX_DAILY_MINUTES)
         }
     })
 
