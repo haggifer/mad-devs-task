@@ -3,7 +3,6 @@ import { useEffect, useState, type RefObject } from 'react'
 interface SlotHeightLimits {
     slotCount: number
     minRem: number
-    maxRem: number
 }
 
 const DEFAULT_SLOT_HEIGHT_PX = 22
@@ -23,17 +22,14 @@ const getFreeHeight = (container: HTMLElement) => {
     return container.clientHeight - (header?.offsetHeight ?? 0) - scrollbarHeight - bodyPadding
 }
 
-const computeSlotHeight = (container: HTMLElement, { slotCount, minRem, maxRem }: SlotHeightLimits) => {
-    const rem = getRootFontSize()
-
-    return Math.floor(Math.min(Math.max(getFreeHeight(container) / slotCount, minRem * rem), maxRem * rem))
-}
+const computeSlotHeight = (container: HTMLElement, { slotCount, minRem }: SlotHeightLimits) =>
+    Math.floor(Math.max(getFreeHeight(container) / slotCount, minRem * getRootFontSize()))
 
 // EventCalendar positions events in pixels from its numeric `slotHeight` option, so the row height that fills the
 // free space has to be measured here; CSS alone can't stretch its rows.
 export function useSlotHeight(containerRef: RefObject<HTMLElement | null>, limits: SlotHeightLimits): number {
     const [slotHeight, setSlotHeight] = useState(DEFAULT_SLOT_HEIGHT_PX)
-    const { slotCount, minRem, maxRem } = limits
+    const { slotCount, minRem } = limits
 
     useEffect(() => {
         const container = containerRef.current
@@ -42,14 +38,14 @@ export function useSlotHeight(containerRef: RefObject<HTMLElement | null>, limit
             return
         }
 
-        const update = () => setSlotHeight(computeSlotHeight(container, { slotCount, minRem, maxRem }))
+        const update = () => setSlotHeight(computeSlotHeight(container, { slotCount, minRem }))
         const observer = new ResizeObserver(update)
 
         observer.observe(container)
         update()
 
         return () => observer.disconnect()
-    }, [containerRef, slotCount, minRem, maxRem])
+    }, [containerRef, slotCount, minRem])
 
     return slotHeight
 }

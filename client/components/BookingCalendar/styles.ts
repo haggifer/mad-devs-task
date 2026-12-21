@@ -4,6 +4,7 @@ import { toTime } from '@/shared/time'
 import { createStyles } from 'antd-style'
 
 const BOTTOM_LABEL_SPACE = '0.5rem'
+const CALENDAR_MAX_HEIGHT = '840px'
 const WORKDAY_END = toTime(WORKDAY_END_MINUTES)
 
 export const useStyles = createStyles(({ token, css }) => ({
@@ -11,6 +12,7 @@ export const useStyles = createStyles(({ token, css }) => ({
         position: relative;
         flex: 1 1 0;
         min-height: 0;
+        max-height: ${CALENDAR_MAX_HEIGHT};
         container-type: size;
 
         .ec {

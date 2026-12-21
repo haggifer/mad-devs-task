@@ -28,7 +28,8 @@ clear the site's data for the app's origin and reload.
 For each size, the nine hours are visible without vertical scrolling (portrait):
 1920 × 1080, 1366 × 768, 820 × 1180, 600 × 960, 402 × 874, 375 × 667.
 
-1. Rows stretch with the window height, never below 2.75rem or above 5rem per hour.
+1. The calendar fills the window height up to 840px (reached on a Full HD screen); its rows stretch to fill it and
+   never go below 2.75rem per hour.
 2. Day columns stay between 6rem and 12rem wide; a whole week shows where it fits.
 3. On phones the toolbar takes two rows: the arrow buttons show short month names, the conflict switch reads
    «Конфликт», and «Новая бронь» shows only its icon.
