@@ -93,7 +93,11 @@ public/         mockServiceWorker.js
   never show it, because they can hold no bookings.
 - **Empty state.** A month with no bookings says so in the toolbar.
 - **A line marks the current time** in today's column and moves every minute.
-- **Grid lines** are drawn every 30 minutes; times snap to 15 minutes.
+- **Grid lines** are drawn every 30 minutes; times snap to 15 minutes. The hour column labels every hour from 09:00
+  to 18:00, with a little space above the first row and below the last.
+- **Bookings** show the time range in 11px above the title in 14px. Bookings of 30 minutes or less show only the
+  title, cut with an ellipsis, and keep the time for screen readers. Untitled bookings show «Без названия» in a lighter
+  italic.
 
 ### Sizes
 
@@ -115,8 +119,12 @@ Sizes come from the font size and the layout, not from the screen. A cell never 
 
 ### Interactions
 
+- **Hovering an empty slot** with a mouse shows a dimmed grey line where a click would start the booking. It appears
+  only on bookable time and disappears over bookings.
 - **Click an empty slot** in an available day to open the create form. The start is the clicked 15-minute slot and the
   end is one hour later, cut at 18:00.
+- **The form** picks start and end with antd time pickers in 15-minute steps, limited to the working day. Changing the
+  start moves the end with it, keeping the duration.
 - **Click a booking** to open the edit form. Finished bookings open read-only.
 - **Drag a booking** to move it, in 15-minute steps, to another time or another day; its duration stays the same. On a
   touch screen a booking is picked up by a long press, so a swipe still scrolls the grid. Dragging near the edge
@@ -241,10 +249,10 @@ submitting and maps the API's violations back onto the form fields.
 - **Storage.** Bookings are stored in the browser's `localStorage` and survive reloads. A production app would keep
   them on a real server.
 - **Sample data.** On the first load, when nothing is stored yet, the app generates sample bookings relative to the
-  user's current date: every working day from one week before today to two weeks after it has 3 hours booked, split
-  into 3 to 5 bookings. Each week has one or two 2-hour bookings, and every week with at least three working days in
-  that range has bookings of every allowed length: 30, 45, 60, 90 and 120 minutes. Every sample booking satisfies all
-  the rules above.
+  user's current date: every working day from one week before today to two weeks after it has 1 to 2 hours booked,
+  in 1 to 4 bookings. Each week has one or two 2-hour bookings, and every week with at least three working days in
+  that range has bookings of every allowed length: 30, 45, 60, 90 and 120 minutes. There are no 15-minute bookings,
+  because rule 3 sets a 30-minute minimum. Every sample booking satisfies all the rules above.
 - **Latency.** The mock API answers after 400 ms, so loading and saving states are visible.
 
 ## Open questions
