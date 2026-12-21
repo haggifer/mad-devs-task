@@ -82,7 +82,7 @@ export function BookingCalendar({
     const slotHeight = useSlotHeight(containerRef, SLOT_LIMITS)
 
     const dates = listDates(range)
-    const events = getCalendarEvents({ range, bookings, now, isLoading, savingIds })
+    const events = getCalendarEvents({ range, bookings, now, savingIds })
 
     const handleSlotsClick = (date: string, event: MouseEvent<HTMLElement>) => {
         const start = (event.target as HTMLElement).dataset.start
@@ -115,10 +115,6 @@ export function BookingCalendar({
     }
 
     const renderEventContent = ({ event, timeText }: Calendar.EventContentInfo) => {
-        if (event.extendedProps.kind === CalendarEventKind.Loading) {
-            return <Spin aria-label="Загрузка бронирований" />
-        }
-
         if (event.extendedProps.kind === CalendarEventKind.Slots) {
             const date = String(event.extendedProps.date)
 
@@ -176,10 +172,10 @@ export function BookingCalendar({
     }, [range.from, range.to, scrollDate])
 
     return (
-        <div ref={containerRef} className={styles.container} aria-busy={isLocked}>
-            {isLocked ? (
-                <div className={styles.lockOverlay}>
-                    <Spin size="large" aria-label="Сохранение брони" />
+        <div ref={containerRef} className={styles.container} aria-busy={isLoading || isLocked}>
+            {isLoading || isLocked ? (
+                <div className={styles.overlay}>
+                    <Spin size="large" aria-label={isLocked ? 'Сохранение брони' : 'Загрузка бронирований'} />
                 </div>
             ) : null}
             <EventCalendar

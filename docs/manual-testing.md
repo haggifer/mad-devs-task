@@ -20,8 +20,8 @@ clear the site's data for the app's origin and reload.
 3. Hour labels run from 09:00 to 18:00. 09:00 sits across the grid's top edge in the borderless top-left cell; 18:00
    is fully visible under the last row.
 4. Scroll the days sideways: the hour column stays pinned on the left.
-5. While the month loads (throttle the network in developer tools), working days show grey with a spinner; weekends
-   don't.
+5. While the month loads (throttle the network in developer tools), a light grey veil with a single spinner covers
+   the calendar; the day columns show no spinners of their own.
 
 ## 3. Sizes and viewports
 

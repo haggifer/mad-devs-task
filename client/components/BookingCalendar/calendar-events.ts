@@ -7,7 +7,6 @@ import type { Calendar } from '@event-calendar/react'
 export enum CalendarEventKind {
     Booking = 'booking',
     Unavailable = 'unavailable',
-    Loading = 'loading',
     Slots = 'slots',
 }
 
@@ -15,7 +14,6 @@ interface CalendarEventsInput {
     range: DateRange
     bookings: Booking[]
     now: LocalDateTime
-    isLoading: boolean
     savingIds: string[]
 }
 
@@ -120,22 +118,10 @@ const getSlotsEvent = (date: string, now: LocalDateTime): Calendar.EventInput | 
     }
 }
 
-export const getCalendarEvents = ({
-    range,
-    bookings,
-    now,
-    isLoading,
-    savingIds,
-}: CalendarEventsInput): Calendar.EventInput[] => {
+export const getCalendarEvents = ({ range, bookings, now, savingIds }: CalendarEventsInput): Calendar.EventInput[] => {
     const dates = listDates(range)
     const unavailable = dates.map((date) => getUnavailableEvent(date, now)).filter((event) => event !== null)
-    const loading = isLoading
-        ? dates
-              .filter((date) => !isWeekend(date))
-              .map((date) => createBackgroundEvent(CalendarEventKind.Loading, date, WORKDAY_START, WORKDAY_END))
-        : []
+    const slots = dates.map((date) => getSlotsEvent(date, now)).filter((event) => event !== null)
 
-    const slots = isLoading ? [] : dates.map((date) => getSlotsEvent(date, now)).filter((event) => event !== null)
-
-    return [...unavailable, ...loading, ...slots, ...bookings.map((booking) => toBookingEvent(booking, now, savingIds))]
+    return [...unavailable, ...slots, ...bookings.map((booking) => toBookingEvent(booking, now, savingIds))]
 }

@@ -17,7 +17,7 @@ const byKind = (events: Calendar.EventInput[], kind: CalendarEventKind) => event
 
 describe('getCalendarEvents', () => {
     it('marks past days, weekends and the passed part of today as unavailable', () => {
-        const events = getCalendarEvents({ range: RANGE, bookings: [], now: NOW, isLoading: false, savingIds: [] })
+        const events = getCalendarEvents({ range: RANGE, bookings: [], now: NOW, savingIds: [] })
         const unavailable = byKind(events, CalendarEventKind.Unavailable)
 
         expect(unavailable.map((event) => event.id)).toEqual([
@@ -30,15 +30,8 @@ describe('getCalendarEvents', () => {
         expect(unavailable[2].end).toEqual(toCalendarDate('2026-12-23', '10:20'))
     })
 
-    it('shows loading on working days only, without slots', () => {
-        const events = getCalendarEvents({ range: RANGE, bookings: [], now: NOW, isLoading: true, savingIds: [] })
-
-        expect(byKind(events, CalendarEventKind.Loading)).toHaveLength(5)
-        expect(byKind(events, CalendarEventKind.Slots)).toEqual([])
-    })
-
     it('adds clickable slots on bookable time only, from the next step today', () => {
-        const events = getCalendarEvents({ range: RANGE, bookings: [], now: NOW, isLoading: false, savingIds: [] })
+        const events = getCalendarEvents({ range: RANGE, bookings: [], now: NOW, savingIds: [] })
         const slots = byKind(events, CalendarEventKind.Slots)
 
         expect(slots.map((event) => [event.id, event.start])).toEqual([
@@ -57,7 +50,7 @@ describe('getCalendarEvents', () => {
             { id: 'free', date: '2026-12-24', start: '12:00', end: '13:00' },
         ]
         const events = byKind(
-            getCalendarEvents({ range: RANGE, bookings, now: NOW, isLoading: false, savingIds: ['saving'] }),
+            getCalendarEvents({ range: RANGE, bookings, now: NOW, savingIds: ['saving'] }),
             CalendarEventKind.Booking,
         )
 

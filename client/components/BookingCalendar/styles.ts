@@ -77,13 +77,6 @@ export const useStyles = createStyles(({ token, css }) => ({
             pointer-events: auto;
         }
 
-        .ec-bg-event.is-loading {
-            background: ${token.colorFillSecondary};
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
         .ec-event.is-booking {
             border-radius: ${token.borderRadiusSM}px;
             cursor: pointer;
@@ -125,7 +118,7 @@ export const useStyles = createStyles(({ token, css }) => ({
             hyphens: auto;
         }
     `,
-    lockOverlay: css`
+    overlay: css`
         position: absolute;
         inset: 0;
         z-index: 10;

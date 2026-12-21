@@ -90,8 +90,8 @@ public/         mockServiceWorker.js
   month; the toolbar shows the month name on wider screens.
 - **Weekends and the past are shown as unavailable.** Saturdays, Sundays, past days and the part of today before the
   current time share one hatched background and take no clicks. Past bookings stay visible in grey and read-only.
-- **Days whose bookings have not loaded yet** have a plain grey background with a spinner in the column. Weekends
-  never show it, because they can hold no bookings.
+- **While the month's bookings load**, a light grey veil with one spinner covers the calendar, the same one that
+  covers it while a dropped booking saves.
 - **Empty state.** A month with no bookings says so in the toolbar.
 - **A line marks the current time** in today's column and moves every minute.
 - **Grid lines** are drawn every 30 minutes; times snap to 15 minutes. The hour column labels every hour from 09:00
@@ -153,8 +153,8 @@ Sizes come from the font size and the layout, not from the screen. A cell never 
 - **The API takes a date range.** Besides the given `GET /api/bookings?date=YYYY-MM-DD`, the API answers
   `GET /api/bookings?from=YYYY-MM-DD&to=YYYY-MM-DD` (both inclusive), so a month's range loads in one request instead
   of 35–42.
-- **Bookings load by displayed range.** Opening a month loads its whole range in one request; until it arrives, its
-  working days show the loading state. Nothing loads while scrolling within the month. The previous and next months
+- **Bookings load by displayed range.** Opening a month loads its whole range in one request; until it arrives, the
+  calendar shows the loading veil. Nothing loads while scrolling within the month. The previous and next months
   are fetched ahead, so moving to them is usually instant.
 - **Polling keeps the grid fresh.** Every 60 seconds the range on screen is fetched again. Polling pauses while the
   tab is hidden and catches up when the tab regains focus or the connection returns. A month opened again is fetched
