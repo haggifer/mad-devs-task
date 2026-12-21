@@ -24,13 +24,37 @@ browser's `localStorage` with sample bookings; clear the site's data to start ov
 
 ## Status
 
-- **Done:** the month grid with sideways scrolling, unavailable and loading states; creating, editing, moving
-  by drag and deleting bookings; every business rule checked in the UI and again by the mock API; conflict handling
-  with a suggested start; the forced-conflict demo switch; the range request; polling; layouts for every target
-  viewport; unit and integration tests.
-- **Not done:** end-to-end tests (Playwright with axe), a button to reset the sample data, keyboard dragging (the form
-  covers every task instead).
-- **Time spent:** _to be filled in._
+**Time spent:** about 5 hours.
+
+### Done
+
+- **Booking:** picking a date, a month grid of the bookings, and creating, editing, moving (by drag) and deleting
+  bookings.
+- **Business rules:** all eight, checked in the form as values change and again by the mock API, which maps its
+  violations back onto the form fields.
+- **UI states:**
+    - Loading: one veil with a spinner over the calendar.
+    - Empty: a month without bookings shows its free days, ready to click; there is no separate message.
+    - Errors: a failed load with a retry button, a failed refresh that keeps the last data, and validation, conflict
+      and «already deleted» messages in the form.
+    - Form submission: Save and Delete show progress, and the form can't be closed mid-save. A dropped booking locks
+      the grid until its save finishes.
+- **Server conflicts (rule 8):** a clear message, a reload of the bookings and every entered value kept, plus a
+  suggested free start, on a later day if needed. A demo switch forces conflicts.
+- **Architecture:** the API layer is separate from the UI. The mock API (MSW) can be replaced by a real API without
+  touching the UI.
+- **Responsive layout and accessibility:** checked on six target viewports. Labelled controls, a keyboard path
+  through «Новая бронь» and the form, and booking times kept for screen readers.
+- **Tests:** 155 unit and integration tests (Vitest, React Testing Library, MSW).
+
+### Not done, and what comes next by priority
+
+1. **End-to-end tests** (Playwright with axe) for what jsdom can't check: dragging, the no-scroll layout, the
+   lock during a save and accessibility in a real browser.
+2. **Testing on real touch devices:** long press to pick up a booking and scrolling near the edges were only tried
+   with desktop emulation.
+3. **A button to reset the sample data.** Today a reviewer has to clear the site's data.
+4. **Keyboard dragging.** Not planned: the form covers every task a drag does.
 
 ## Tech stack
 
@@ -43,7 +67,7 @@ browser's `localStorage` with sample bookings; clear the site's data to start ov
 | Calendar grid   | EventCalendar (`@event-calendar/react`, MIT)                           | Its `columnWidth` gives fixed-width day columns that scroll sideways, and it handles clicks, dragging with 15-minute snapping, and drop checks. FullCalendar (`dayMinWidth`) and DayPilot (fixed column width) charge for fixed-width columns. See [Calendar grid](#calendar-grid). |
 | Dates in the UI | Day.js                                                                 | Required by antd's pickers. The booking rules work on `YYYY-MM-DD` and `HH:mm` strings and minutes since midnight, so they need no date library.                                                                                                                                    |
 | HTTP client     | Axios                                                                  | One instance with one error normaliser: conflict, not found, validation, network, unknown.                                                                                                                                                                                          |
-| Server state    | TanStack Query                                                         | One query per displayed month range. See [Loading and staying in sync](#loading-and-staying-in-sync).                                                                                                                                                                               |
+| Server state    | TanStack Query                                                         | Queries by date range: the month on screen (its neighbours prefetched), the month of the form's date and the 14 days «Новая бронь» searches. See [Loading and staying in sync](#loading-and-staying-in-sync).                                                                       |
 | Client state    | Zustand                                                                | The forced-conflict demo switch. The chosen date lives in the URL (`?date=YYYY-MM-DD`).                                                                                                                                                                                             |
 | Forms           | react-hook-form + Zod (`@hookform/resolvers`)                          | The form and the mock API use the same schema and rule functions.                                                                                                                                                                                                                   |
 | Mock API        | MSW 3 (browser worker), data in `localStorage`                         | The page renders at once; API requests wait until the worker has started. The worker also runs in a deployed demo, which has no other back end. A real API would replace it without changes to the UI.                                                                              |
@@ -88,7 +112,8 @@ public/         mockServiceWorker.js
   stays readable after scrolling. Buttons labelled with the previous and next month's names (shortened on narrow
   screens) move to that month; between them sit the date picker and a target button that goes to today.
 - **Opening a date.** On load the grid opens the current month and scrolls to today. Picking a date opens its month
-  and scrolls to that day; the target button («Сегодня») does the same for today. The chosen date is kept in the URL (`?date=`).
+  and scrolls to that day; the target button («Сегодня») does the same for today. The chosen date is kept in the URL
+  (`?date=`).
 - **Weeks are marked.** Each Monday column has a stronger left border. Day headers show the weekday, the date and the
   month; the date picker in the toolbar shows the chosen date.
 - **Weekends and the past are shown as unavailable.** Saturdays, Sundays, past days and the part of today before the
@@ -130,9 +155,8 @@ Sizes come from the font size and the layout, not from the screen. A cell never 
 
 ### Interactions
 
-- **Hovering an empty slot** with a mouse shows a thin light grey line where a click would start the
-  booking. It appears
-  only on bookable time and disappears over bookings. It is pure CSS: every bookable day gets a background event
+- **Hovering an empty slot** with a mouse shows a thin light grey line where a click would start the booking. It
+  appears only on bookable time and disappears over bookings. It is pure CSS: every bookable day gets a background event
   holding a column of 15-minute slot elements, each drawing the line on `:hover`. The same slot elements take the
   click, so they also decide the new booking's start.
 - **Click an empty slot** in an available day to open the create form. The start is the clicked 15-minute slot and the
@@ -140,8 +164,8 @@ Sizes come from the font size and the layout, not from the screen. A cell never 
 - **The form** asks for the title first, then the date, start and end. Start and end use antd time pickers in
   15-minute steps, limited to the working day; their lists show every option at once and don't scroll when one is
   picked. Up and down arrows inside each picker move it by one 15-minute step. Start and end change independently:
-  the form never adjusts one to fit the other. The form checks the rules as values change: a broken rule shows under its field at once
-  and «Сохранить» stays disabled until it is fixed.
+  the form never adjusts one to fit the other. The form checks the rules as values change: a broken rule shows under
+  its field at once and «Сохранить» stays disabled until it is fixed.
 - **Click a booking** to open the edit form. A finished booking opens no form: a notification says it can't be
   changed.
 - **Drag a booking** to move it, in 15-minute steps, to another time or another day; its duration stays the same. On a
@@ -151,8 +175,9 @@ Sizes come from the font size and the layout, not from the screen. A cell never 
   a weekend, inside working hours, no overlap with a visible booking. Over a spot that breaks one, the preview stays at
   the last allowed spot; releasing it there returns the booking to where it started, and no request is sent.
 - **Dropping** saves the move. The booking stays at the new spot, and a light grey veil with a spinner covers the
-  calendar until the save finishes, so nothing else can be changed meanwhile. If the save fails, the booking returns to its old spot and the edit form opens with the dropped date and
-  times and the server's error, including the suggested start on a conflict.
+  calendar until the save finishes, so nothing else can be changed meanwhile. If the save fails, the booking returns
+  to its old spot and the edit form opens with the dropped date and times and the server's error, including the
+  suggested start on a conflict.
 - **Keyboard users** create and edit bookings through the «Новая бронь» button and the edit form; dragging is not
   needed for any task. Bookings in the grid are focusable buttons.
 
@@ -183,14 +208,14 @@ Sizes come from the font size and the layout, not from the screen. A cell never 
 Every target shows all nine hour rows at once, without vertical scrolling, in portrait orientation. Checked in Chrome
 with the page in frames of each viewport's size, less the browser's own toolbars:
 
-| Device                     | Viewport (CSS px) | Row height per hour |
-| -------------------------- | ----------------- | ------------------- |
-| Full HD monitor            | 1920 × 1080       | 80 px (maximum)     |
-| Laptop                     | 1366 × 768        | 58 px               |
-| 10" tablet (iPad 10th gen) | 820 × 1180        | 80 px (maximum)     |
-| 7" tablet                  | 600 × 960         | 78 px               |
-| Current iPhone (iPhone 17) | 402 × 874         | 64 px               |
-| iPhone SE                  | 375 × 667         | 44 px (minimum)     |
+| Device                     | Viewport (CSS px) | Page height used | Row height per hour            |
+| -------------------------- | ----------------- | ---------------- | ------------------------------ |
+| Full HD monitor            | 1920 × 1080       | 950 px           | 86 px (calendar at its 840 px) |
+| Laptop                     | 1366 × 768        | 638 px           | 56 px                          |
+| 10" tablet (iPad 10th gen) | 820 × 1180        | 1110 px          | 86 px (calendar at its 840 px) |
+| 7" tablet                  | 600 × 960         | 890 px           | 78 px                          |
+| Current iPhone (iPhone 17) | 402 × 874         | 734 px           | 60 px                          |
+| iPhone SE                  | 375 × 667         | 552 px           | 44 px (minimum)                |
 
 ## Business rules and design decisions
 
@@ -261,7 +286,8 @@ submitting and maps the API's violations back onto the form fields.
 - **Suggested time under a forced conflict.** A forced conflict mocks the client and server being out of sync, for
   example when someone added a booking a moment ago. It exists only to exercise the UI. The server returns a random
   start on the same date (or, if none is free, the first one on the following working days) from which a booking of
-  the same duration fits the real bookings and every rule, and the UI suggests it. Nothing extra is stored. While the switch is on, saving at the suggested time fails again.
+  the same duration fits the real bookings and every rule, and the UI suggests it. Nothing extra is stored. While the
+  switch is on, saving at the suggested time fails again.
 
 ### Data and sample bookings
 
