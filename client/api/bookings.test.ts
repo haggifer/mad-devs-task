@@ -1,5 +1,6 @@
 import { ApiError, ApiErrorKind } from '@/client/api/api-error'
 import { createBooking, deleteBooking, getBookings, updateBooking } from '@/client/api/bookings'
+import { holdRequestsUntil } from '@/client/api/http'
 import { useDemoStore } from '@/client/contexts/stores/demoStore'
 import type { Booking } from '@/shared/types'
 import { setupMockApi } from '@/test/mock-api'
@@ -19,9 +20,34 @@ const catchError = async (promise: Promise<unknown>) => {
     throw new Error('Expected the request to fail')
 }
 
-afterEach(() => useDemoStore.setState({ isConflictForced: false }))
+afterEach(() => {
+    useDemoStore.setState({ isConflictForced: false })
+    holdRequestsUntil(Promise.resolve())
+})
 
 describe('booking resource functions', () => {
+    it('wait for the held requests to be released', async () => {
+        const { promise: ready, resolve } = Promise.withResolvers<void>()
+        let isLoaded = false
+
+        holdRequestsUntil(ready)
+        const loading = getBookings({ from: '2026-12-21', to: '2026-12-27' }).then(() => (isLoaded = true))
+        await new Promise((settle) => setTimeout(settle, 50))
+
+        expect(isLoaded).toBe(false)
+
+        resolve()
+        await loading
+
+        expect(isLoaded).toBe(true)
+    })
+
+    it('fail when the held requests can never be sent', async () => {
+        holdRequestsUntil(Promise.reject(new Error('The worker did not start')))
+
+        expect(await catchError(getBookings({ from: '2026-12-21', to: '2026-12-27' }))).toBeInstanceOf(ApiError)
+    })
+
     it('load a date range', async () => {
         expect(await getBookings({ from: '2026-12-21', to: '2026-12-27' })).toEqual(SEED)
     })

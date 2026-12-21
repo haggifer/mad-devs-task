@@ -69,7 +69,8 @@ public/         mockServiceWorker.js
 ```
 
 - **Imports go one way.** `client` and `mock-server` both import from `shared`. Neither imports from the other; only
-  `app/MockApiGate.tsx` starts the worker. An ESLint rule enforces this.
+  `app/MockApiGate.tsx` starts the worker. The page renders at once; the API layer holds its requests until the worker
+  is ready, so the calendar's loading veil covers the start-up. An ESLint rule enforces this.
 - **The booking rules are pure functions** in `shared` that take the current time as an argument, so tests pin time
   without fake timers.
 - **The demo switch reaches the mock API as a request header** (`X-Mock-Force-Conflict`) that the API layer adds while

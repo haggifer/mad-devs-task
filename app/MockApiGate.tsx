@@ -1,7 +1,6 @@
 'use client'
 
-import { PageSpinner } from '@/client/components/PageSpinner'
-import { startMockApi } from '@/mock-server/browser'
+import { holdRequestsUntil } from '@/client/api/http'
 import { Result } from 'antd'
 import { useEffect, useState, type ReactNode } from 'react'
 
@@ -9,21 +8,23 @@ interface IProps {
     children: ReactNode
 }
 
-type GateState = 'starting' | 'ready' | 'failed'
+// The page sends its first requests from its own effects, which run before this component's effects, so the worker is
+// started and requests are held as soon as this browser-only module loads.
+const mockApiStarted = import('@/mock-server/browser').then((module) => module.startMockApi())
+
+holdRequestsUntil(mockApiStarted)
 
 export function MockApiGate({ children }: IProps) {
-    const [state, setState] = useState<GateState>('starting')
+    const [isFailed, setIsFailed] = useState(false)
 
     useEffect(() => {
-        startMockApi()
-            .then(() => setState('ready'))
-            .catch((error: unknown) => {
-                console.error(error)
-                setState('failed')
-            })
+        mockApiStarted.catch((error: unknown) => {
+            console.error(error)
+            setIsFailed(true)
+        })
     }, [])
 
-    if (state === 'failed') {
+    if (isFailed) {
         return (
             <Result
                 status="error"
@@ -31,10 +32,6 @@ export function MockApiGate({ children }: IProps) {
                 subTitle="Обновите страницу. Если ошибка повторится, откройте приложение в другом браузере."
             />
         )
-    }
-
-    if (state === 'starting') {
-        return <PageSpinner />
     }
 
     return children

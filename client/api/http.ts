@@ -5,9 +5,17 @@ import axios from 'axios'
 
 const TIMEOUT_MS = 15_000
 
+let requestsReady: Promise<unknown> = Promise.resolve()
+
 export const http = axios.create({ baseURL: '/api', timeout: TIMEOUT_MS })
 
-http.interceptors.request.use((config) => {
+export const holdRequestsUntil = (ready: Promise<unknown>) => {
+    requestsReady = ready
+}
+
+http.interceptors.request.use(async (config) => {
+    await requestsReady
+
     if (useDemoStore.getState().isConflictForced && config.method !== 'get' && config.method !== 'delete') {
         config.headers.set(FORCE_CONFLICT_HEADER, '1')
     }
