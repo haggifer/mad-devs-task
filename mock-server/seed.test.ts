@@ -1,12 +1,15 @@
 import { generateSampleBookings } from '@/mock-server/seed'
 import { getRuleViolations } from '@/shared/booking-rules'
-import { WORKDAY_END_MINUTES, WORKDAY_START_MINUTES } from '@/shared/constants'
 import { addDays, getWeekStart, isWeekend, toMinutes } from '@/shared/time'
+import type { Booking } from '@/shared/types'
 import { describe, expect, it } from 'vitest'
 
 const TODAY = '2026-12-21'
 const LONG_AGO = { date: '2000-01-01', minutes: 0 }
-const HALF_WORKDAY_MINUTES = (WORKDAY_END_MINUTES - WORKDAY_START_MINUTES) / 2
+const SEEDS = [1, 2, 3, 42, 1234]
+const DAILY_MINUTES = 180
+const WEEKLY_DURATIONS = [30, 45, 60, 90, 120]
+const MIN_DAYS_FOR_EVERY_DURATION = 3
 
 const createSeededRandom = (seed: number) => {
     let state = seed
@@ -18,77 +21,56 @@ const createSeededRandom = (seed: number) => {
     }
 }
 
-const groupByDate = (bookings: ReturnType<typeof generateSampleBookings>) =>
-    Map.groupBy(bookings, (booking) => booking.date)
+const getLength = (booking: Booking) => toMinutes(booking.end) - toMinutes(booking.start)
+
+const getWorkingDays = () =>
+    Array.from({ length: 22 }, (_, index) => addDays(TODAY, index - 7)).filter((date) => !isWeekend(date))
+
+const generate = (seed: number) => generateSampleBookings(TODAY, createSeededRandom(seed))
 
 describe('generateSampleBookings', () => {
-    it.each([1, 2, 3, 42])(
-        'gives working days from a week before to two weeks after 0-2 bookings, about one a day (seed %i)',
-        (seed) => {
-            const bookings = generateSampleBookings(TODAY, createSeededRandom(seed))
-            const byDate = groupByDate(bookings)
-            const workingDays = Array.from({ length: 22 }, (_, i) => addDays(TODAY, i - 7)).filter(
-                (date) => !isWeekend(date),
-            )
+    it.each(SEEDS)('books 3 hours in 3 to 5 bookings on every working day in range (seed %i)', (seed) => {
+        const byDate = Map.groupBy(generate(seed), (booking) => booking.date)
 
-            for (let offset = -7; offset <= 14; offset++) {
-                const date = addDays(TODAY, offset)
-                const count = byDate.get(date)?.length ?? 0
+        expect([...byDate.keys()].sort()).toEqual(getWorkingDays())
 
-                expect(count).toBeLessThanOrEqual(isWeekend(date) ? 0 : 2)
-            }
+        for (const dayBookings of byDate.values()) {
+            expect(dayBookings.length).toBeGreaterThanOrEqual(3)
+            expect(dayBookings.length).toBeLessThanOrEqual(5)
+            expect(dayBookings.reduce((sum, booking) => sum + getLength(booking), 0)).toBe(DAILY_MINUTES)
+        }
+    })
 
-            expect(bookings.length).toBeGreaterThanOrEqual(workingDays.length * 0.5)
-            expect(bookings.length).toBeLessThanOrEqual(workingDays.length * 1.5)
+    it.each(SEEDS)('keeps every booking valid and free of overlaps (seed %i)', (seed) => {
+        const bookings = generate(seed)
 
-            expect([...byDate.keys()].every((date) => date >= addDays(TODAY, -7) && date <= addDays(TODAY, 14))).toBe(
-                true,
-            )
-        },
-    )
+        for (const booking of bookings) {
+            const others = bookings.filter((other) => other.id !== booking.id)
 
-    it.each([1, 2, 3, 42])('keeps every day valid and at most half full (seed %i)', (seed) => {
-        const bookings = generateSampleBookings(TODAY, createSeededRandom(seed))
+            expect(getRuleViolations(booking, { now: LONG_AGO, bookings: others })).toEqual([])
+        }
+    })
 
-        for (const [, dayBookings] of groupByDate(bookings)) {
-            const total = dayBookings.reduce((sum, b) => sum + toMinutes(b.end) - toMinutes(b.start), 0)
+    it.each(SEEDS)('has one or two 2-hour bookings and every length in each week (seed %i)', (seed) => {
+        const bookings = generate(seed)
+        const weeks = Map.groupBy(getWorkingDays(), getWeekStart)
 
-            expect(total).toBeLessThanOrEqual(HALF_WORKDAY_MINUTES)
+        for (const [week, days] of weeks) {
+            const lengths = bookings.filter((booking) => getWeekStart(booking.date) === week).map(getLength)
+            const longCount = lengths.filter((length) => length === 120).length
 
-            for (const booking of dayBookings) {
-                const others = dayBookings.filter((other) => other.id !== booking.id)
+            expect(longCount).toBeGreaterThanOrEqual(1)
+            expect(longCount).toBeLessThanOrEqual(2)
 
-                expect(getRuleViolations(booking, { now: LONG_AGO, bookings: others })).toEqual([])
+            if (days.length >= MIN_DAYS_FOR_EVERY_DURATION) {
+                expect(new Set(lengths)).toEqual(new Set(WEEKLY_DURATIONS))
             }
         }
     })
 
-    it.each([1, 2, 3, 42])('has one or two 2-hour bookings a week, the rest mostly short (seed %i)', (seed) => {
-        const bookings = generateSampleBookings(TODAY, createSeededRandom(seed))
-        const getLength = (booking: (typeof bookings)[number]) => toMinutes(booking.end) - toMinutes(booking.start)
-        const long = bookings.filter((booking) => getLength(booking) === 120)
-        const short = bookings.filter((booking) => getLength(booking) !== 120)
-        const longPerWeek = Map.groupBy(long, (booking) => getWeekStart(booking.date))
-        const weeks = new Set(
-            Array.from({ length: 22 }, (_, i) => addDays(TODAY, i - 7))
-                .filter((date) => !isWeekend(date))
-                .map(getWeekStart),
-        )
+    it('gives every booking a unique id', () => {
+        const bookings = generate(7)
 
-        for (const week of weeks) {
-            expect(longPerWeek.get(week)?.length ?? 0).toBeGreaterThanOrEqual(1)
-            expect(longPerWeek.get(week)?.length ?? 0).toBeLessThanOrEqual(2)
-        }
-
-        expect(short.every((booking) => getLength(booking) <= 90)).toBe(true)
-        expect(short.filter((booking) => getLength(booking) <= 60).length).toBeGreaterThan(short.length / 2)
-    })
-
-    it('uses different lengths and unique ids', () => {
-        const bookings = generateSampleBookings(TODAY, createSeededRandom(7))
-        const lengths = new Set(bookings.map((b) => toMinutes(b.end) - toMinutes(b.start)))
-
-        expect(lengths.size).toBeGreaterThan(1)
-        expect(new Set(bookings.map((b) => b.id)).size).toBe(bookings.length)
+        expect(new Set(bookings.map((booking) => booking.id)).size).toBe(bookings.length)
     })
 })

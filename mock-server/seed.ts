@@ -1,19 +1,28 @@
-import { isOverlapping } from '@/shared/booking-rules'
-import { WORKDAY_END_MINUTES, WORKDAY_START_MINUTES } from '@/shared/constants'
-import { addDays, getWeekStart, isWeekend, toMinutes, toTime } from '@/shared/time'
+import { TIME_STEP_MINUTES, WORKDAY_END_MINUTES, WORKDAY_START_MINUTES } from '@/shared/constants'
+import { addDays, getWeekStart, isWeekend, toTime } from '@/shared/time'
 import type { Booking } from '@/shared/types'
 
 type Random = () => number
 
 const DAYS_BEFORE = 7
 const DAYS_AFTER = 14
-const MAX_BOOKINGS_PER_DAY = 2
-const MAX_LONG_BOOKINGS_PER_WEEK = 2
-const DAY_BUDGET_MINUTES = (WORKDAY_END_MINUTES - WORKDAY_START_MINUTES) / 2
-const LONG_DURATION = 120
-const SHORT_DURATIONS = [30, 30, 45, 45, 60, 90]
-const START_STEP_MINUTES = 30
-const PLACEMENT_ATTEMPTS = 20
+const MIN_DAYS_FOR_TWO_LONG = 4
+const LONG_DAY_PLAN = [120, 30, 30]
+const COVERING_PLANS = [
+    [30, 60, 90],
+    [45, 45, 90],
+]
+const SHORT_DAY_PLANS = [
+    [30, 60, 90],
+    [45, 45, 90],
+    [60, 60, 60],
+    [30, 30, 30, 90],
+    [30, 30, 60, 60],
+    [30, 45, 45, 60],
+    [45, 45, 45, 45],
+    [30, 30, 30, 45, 45],
+    [30, 30, 30, 30, 60],
+]
 const UNTITLED_SHARE = 0.2
 const SAMPLE_TITLES = [
     'Планёрка',
@@ -29,79 +38,68 @@ const SAMPLE_TITLES = [
 
 const pick = <T>(items: T[], random: Random) => items[Math.floor(random() * items.length)]
 
+const shuffle = <T>(items: T[], random: Random) => {
+    const result = [...items]
+
+    for (let index = result.length - 1; index > 0; index--) {
+        const other = Math.floor(random() * (index + 1))
+        ;[result[index], result[other]] = [result[other], result[index]]
+    }
+
+    return result
+}
+
 const pickTitle = (random: Random) => (random() < UNTITLED_SHARE ? undefined : pick(SAMPLE_TITLES, random))
 
-const pickStart = (duration: number, random: Random) => {
-    const slotCount = (WORKDAY_END_MINUTES - duration - WORKDAY_START_MINUTES) / START_STEP_MINUTES + 1
+const getLongDayCount = (dayCount: number, random: Random) =>
+    dayCount >= MIN_DAYS_FOR_TWO_LONG ? 1 + Math.floor(random() * 2) : 1
 
-    return WORKDAY_START_MINUTES + Math.floor(random() * Math.floor(slotCount)) * START_STEP_MINUTES
+const planWeek = (dates: string[], random: Random) => {
+    const longPlans = Array.from({ length: getLongDayCount(dates.length, random) }, () => LONG_DAY_PLAN)
+    const required = [...longPlans, ...COVERING_PLANS].slice(0, dates.length)
+    const rest = Array.from({ length: dates.length - required.length }, () => pick(SHORT_DAY_PLANS, random))
+    const plans = shuffle([...required, ...rest], random)
+
+    return dates.map((date, index) => ({ date, durations: plans[index] }))
 }
 
-const getDuration = (booking: Booking) => toMinutes(booking.end) - toMinutes(booking.start)
+const splitFreeTime = (gapCount: number, freeMinutes: number, random: Random) => {
+    const gaps = Array.from({ length: gapCount }, () => 0)
 
-const pickLongDays = (dates: string[], random: Random) => {
-    const longDays = new Set<string>()
-    const weeks = Map.groupBy(dates, getWeekStart)
-
-    for (const weekDates of weeks.values()) {
-        const count = Math.min(1 + Math.floor(random() * MAX_LONG_BOOKINGS_PER_WEEK), weekDates.length)
-        const remaining = [...weekDates]
-
-        for (let index = 0; index < count; index++) {
-            longDays.add(remaining.splice(Math.floor(random() * remaining.length), 1)[0])
-        }
+    for (let step = 0; step < freeMinutes / TIME_STEP_MINUTES; step++) {
+        gaps[Math.floor(random() * gapCount)] += TIME_STEP_MINUTES
     }
 
-    return longDays
+    return gaps
 }
 
-const placeBooking = (date: string, placed: Booking[], duration: number, random: Random): Booking | null => {
-    for (let attempt = 0; attempt < PLACEMENT_ATTEMPTS; attempt++) {
-        const start = pickStart(duration, random)
-        const candidate = {
-            id: `sample-${date}-${placed.length}`,
+const placeDay = (date: string, durations: number[], random: Random): Booking[] => {
+    const ordered = shuffle(durations, random)
+    const busyMinutes = ordered.reduce((sum, duration) => sum + duration, 0)
+    const gaps = splitFreeTime(ordered.length + 1, WORKDAY_END_MINUTES - WORKDAY_START_MINUTES - busyMinutes, random)
+    let cursor = WORKDAY_START_MINUTES
+
+    return ordered.map((duration, index) => {
+        const start = cursor + gaps[index]
+        cursor = start + duration
+
+        return {
+            id: `sample-${date}-${index}`,
             date,
             start: toTime(start),
-            end: toTime(start + duration),
+            end: toTime(cursor),
             title: pickTitle(random),
         }
-
-        if (!placed.some((booking) => isOverlapping(booking, candidate))) {
-            return candidate
-        }
-    }
-
-    return null
-}
-
-const getDurations = (hasLongBooking: boolean, random: Random) => {
-    const count = Math.floor(random() * (MAX_BOOKINGS_PER_DAY + 1))
-    const shortCount = hasLongBooking ? Math.max(count - 1, 0) : count
-    const shorts = Array.from({ length: shortCount }, () => pick(SHORT_DURATIONS, random))
-
-    return hasLongBooking ? [LONG_DURATION, ...shorts] : shorts
-}
-
-const generateDayBookings = (date: string, hasLongBooking: boolean, random: Random) => {
-    const placed: Booking[] = []
-
-    for (const duration of getDurations(hasLongBooking, random)) {
-        const budget = DAY_BUDGET_MINUTES - placed.reduce((sum, booking) => sum + getDuration(booking), 0)
-        const booking = duration <= budget ? placeBooking(date, placed, duration, random) : null
-
-        if (booking) {
-            placed.push(booking)
-        }
-    }
-
-    return placed
+    })
 }
 
 export const generateSampleBookings = (today: string, random: Random = Math.random): Booking[] => {
     const dates = Array.from({ length: DAYS_BEFORE + DAYS_AFTER + 1 }, (_, index) =>
         addDays(today, index - DAYS_BEFORE),
     ).filter((date) => !isWeekend(date))
-    const longDays = pickLongDays(dates, random)
+    const weeks = [...Map.groupBy(dates, getWeekStart).values()]
 
-    return dates.flatMap((date) => generateDayBookings(date, longDays.has(date), random))
+    return weeks
+        .flatMap((weekDates) => planWeek(weekDates, random))
+        .flatMap(({ date, durations }) => placeDay(date, durations, random))
 }
