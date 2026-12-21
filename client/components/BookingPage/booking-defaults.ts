@@ -18,10 +18,9 @@ export const isSlotBookable = (date: string, start: string, now: LocalDateTime) 
     !isWeekend(date) &&
     date >= now.date &&
     (date > now.date || toMinutes(start) >= getEarliestStartMinutes(now)) &&
-    toMinutes(start) < WORKDAY_END_MINUTES
+    toMinutes(start) <= WORKDAY_END_MINUTES - MIN_DURATION_MINUTES
 
-export const getSlotValues = (date: string, start: string): BookingFormValues =>
-    createValues(date, Math.min(toMinutes(start), WORKDAY_END_MINUTES - MIN_DURATION_MINUTES))
+export const getSlotValues = (date: string, start: string): BookingFormValues => createValues(date, toMinutes(start))
 
 export const getFirstFreeValues = (now: LocalDateTime, bookings: Booking[]): BookingFormValues => {
     for (let offset = 0; offset < SEARCH_DAYS; offset++) {

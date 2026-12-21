@@ -134,7 +134,7 @@ Sizes come from the font size and the layout, not from the screen. A cell never 
   holding a column of 15-minute slot elements, each drawing the line on `:hover`. The same slot elements take the
   click, so they also decide the new booking's start.
 - **Click an empty slot** in an available day to open the create form. The start is the clicked 15-minute slot and the
-  end is one hour later, cut at 18:00.
+  end is one hour later, cut at 18:00. The last slot starts at 17:30, the latest start that leaves 30 minutes.
 - **The form** asks for the title first, then the date, start and end. Start and end use antd time pickers in
   15-minute steps, limited to the working day; their lists show every option at once and don't scroll when one is
   picked. Up and down arrows inside each picker move it by one 15-minute step. Start and end change independently:

@@ -1,5 +1,5 @@
 import { getEarliestStartMinutes, isBookingFinished } from '@/shared/booking-rules'
-import { TIME_STEP_MINUTES, WORKDAY_END_MINUTES, WORKDAY_START_MINUTES } from '@/shared/constants'
+import { MIN_DURATION_MINUTES, TIME_STEP_MINUTES, WORKDAY_END_MINUTES, WORKDAY_START_MINUTES } from '@/shared/constants'
 import { isWeekend, listDates, toDateString, toTime } from '@/shared/time'
 import type { Booking, BookingInput, DateRange, LocalDateTime } from '@/shared/types'
 import type { Calendar } from '@event-calendar/react'
@@ -43,6 +43,7 @@ export const getTitleRows = (durationMinutes: number, slotHeight: number) => {
     return isTimeInline(durationMinutes, slotHeight) ? 1 : Math.floor((height - TIME_BLOCK_HEIGHT) / TITLE_LINE_HEIGHT)
 }
 
+const LAST_START_MINUTES = WORKDAY_END_MINUTES - MIN_DURATION_MINUTES
 const WORKDAY_START = toTime(WORKDAY_START_MINUTES)
 const WORKDAY_END = toTime(WORKDAY_END_MINUTES)
 
@@ -109,7 +110,7 @@ const getSlotsEvent = (date: string, now: LocalDateTime): Calendar.EventInput | 
     const firstStart =
         date === now.date ? Math.max(getEarliestStartMinutes(now), WORKDAY_START_MINUTES) : WORKDAY_START_MINUTES
     const starts = Array.from(
-        { length: Math.max((WORKDAY_END_MINUTES - firstStart) / TIME_STEP_MINUTES, 0) },
+        { length: Math.max((LAST_START_MINUTES - firstStart) / TIME_STEP_MINUTES + 1, 0) },
         (_, index) => toTime(firstStart + index * TIME_STEP_MINUTES),
     )
 
@@ -118,7 +119,12 @@ const getSlotsEvent = (date: string, now: LocalDateTime): Calendar.EventInput | 
     }
 
     return {
-        ...createBackgroundEvent(CalendarEventKind.Slots, date, starts[0], WORKDAY_END),
+        ...createBackgroundEvent(
+            CalendarEventKind.Slots,
+            date,
+            starts[0],
+            toTime(LAST_START_MINUTES + TIME_STEP_MINUTES),
+        ),
         extendedProps: { kind: CalendarEventKind.Slots, date, starts },
     }
 }

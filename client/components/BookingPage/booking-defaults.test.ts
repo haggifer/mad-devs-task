@@ -12,6 +12,11 @@ describe('isSlotBookable', () => {
         expect(isSlotBookable('2026-12-26', '12:00', NOW)).toBe(false)
         expect(isSlotBookable('2026-12-24', '09:00', NOW)).toBe(true)
     })
+
+    it('stops at the last start that leaves the minimum duration before 18:00', () => {
+        expect(isSlotBookable('2026-12-24', '17:30', NOW)).toBe(true)
+        expect(isSlotBookable('2026-12-24', '17:45', NOW)).toBe(false)
+    })
 })
 
 describe('getSlotValues', () => {
@@ -22,7 +27,7 @@ describe('getSlotValues', () => {
             end: '11:00',
             title: '',
         })
-        expect(getSlotValues('2026-12-24', '17:45')).toMatchObject({ start: '17:30', end: '18:00' })
+        expect(getSlotValues('2026-12-24', '17:30')).toMatchObject({ start: '17:30', end: '18:00' })
     })
 })
 

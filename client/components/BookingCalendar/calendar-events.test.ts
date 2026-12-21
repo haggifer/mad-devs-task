@@ -42,7 +42,9 @@ describe('getCalendarEvents', () => {
             ['slots-2026-12-25', toCalendarDate('2026-12-25', '09:00')],
         ])
         expect(slots[0].extendedProps).toMatchObject({ date: '2026-12-23', starts: expect.arrayContaining(['10:30']) })
-        expect(slots[0].extendedProps?.starts).toHaveLength(30)
+        expect(slots[0].extendedProps?.starts).toHaveLength(29)
+        expect((slots[0].extendedProps?.starts as string[]).at(-1)).toBe('17:30')
+        expect(slots[0].end).toEqual(toCalendarDate('2026-12-23', '17:45'))
     })
 
     it('makes finished and saving bookings not draggable', () => {
