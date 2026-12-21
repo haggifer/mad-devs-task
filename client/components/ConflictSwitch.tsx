@@ -17,11 +17,11 @@ export function ConflictSwitch({ isCompact = false }: IProps) {
             <span id={labelId}>
                 {isCompact ? (
                     <>
-                        <span className="d-none d-sm-inline">Имитировать конфликт на сервере</span>
+                        <span className="d-none d-sm-inline">Имитировать конфликт</span>
                         <span className="d-sm-none">Конфликт</span>
                     </>
                 ) : (
-                    'Имитировать конфликт на сервере'
+                    'Имитировать конфликт'
                 )}
             </span>
         </span>

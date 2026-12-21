@@ -43,7 +43,6 @@ For each size, the nine hours are visible without vertical scrolling (portrait):
 3. Pick a date in the toolbar's date picker: its month opens scrolled to that date.
 4. Reload with `?date=2027-01-15`: January 2027 opens at the 15th. `?date=abc` falls back to today; `?date=0050-01-15`
    opens January of year 50 without freezing the tab.
-5. A month with no bookings says «Нет бронирований» in the toolbar.
 
 ## 5. Booking display
 
@@ -109,7 +108,7 @@ Each case shows a message under the field at once, and «Сохранить» is
 
 ## 11. Server conflicts (rule 8)
 
-1. Turn on «Имитировать конфликт на сервере» in the toolbar. Create a valid booking: the form stays open with
+1. Turn on «Имитировать конфликт» in the toolbar. Create a valid booking: the form stays open with
    «Это время уже занято. Ближайшее свободное начало — HH:mm», keeps every value, and the grid reloads.
 2. Press «Перенести на HH:mm»: the start moves there and the duration is kept. Saving fails again while the switch is
    on.

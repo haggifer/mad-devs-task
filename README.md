@@ -22,7 +22,7 @@ browser's `localStorage` with sample bookings; clear the site's data to start ov
 
 ## Status
 
-- **Done:** the month grid with sideways scrolling, unavailable, loading and empty states; creating, editing, moving
+- **Done:** the month grid with sideways scrolling, unavailable and loading states; creating, editing, moving
   by drag and deleting bookings; every business rule checked in the UI and again by the mock API; conflict handling
   with a suggested start; the forced-conflict demo switch; the range request; polling; layouts for every target
   viewport; unit and integration tests.
@@ -92,7 +92,6 @@ public/         mockServiceWorker.js
   current time share one hatched background and take no clicks. Past bookings stay visible in grey and read-only.
 - **While the month's bookings load**, a light grey veil with one spinner covers the calendar, the same one that
   covers it while a dropped booking saves.
-- **Empty state.** A month with no bookings says so in the toolbar.
 - **A line marks the current time** in today's column and moves every minute.
 - **Grid lines** are drawn every 30 minutes; times snap to 15 minutes. The hour column labels every hour from 09:00
   to 18:00. The 09:00 label sits across the grid's top edge, reaching into the borderless top-left header cell;

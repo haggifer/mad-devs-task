@@ -60,7 +60,6 @@ const BookingScreen = ({ now }: IProps) => {
     const { updateMutation } = useBookingMutations()
 
     const shownBookings = applyPendingMoves(bookings, pendingMoves)
-    const isEmpty = !isLoading && !loadError && bookings.length === 0
 
     const openForm = (request: Omit<BookingFormRequest, 'key'>) => setFormRequest({ ...request, key: Date.now() })
 
@@ -122,7 +121,6 @@ const BookingScreen = ({ now }: IProps) => {
             <BookingToolbar
                 selectedDate={selectedDate}
                 today={now.date}
-                isEmpty={isEmpty}
                 onDateChange={handleDateChange}
                 onMonthChange={handleMonthChange}
                 onCreate={() => openForm({ mode: 'create', values: getFirstFreeValues(now, bookings) })}

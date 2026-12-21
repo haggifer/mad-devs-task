@@ -1,13 +1,12 @@
 import { ConflictSwitch } from '@/client/components/ConflictSwitch'
 import { getMonthStart } from '@/shared/time'
 import { AimOutlined, LeftOutlined, PlusOutlined, RightOutlined } from '@ant-design/icons'
-import { Button, DatePicker, Tooltip, Typography } from 'antd'
+import { Button, DatePicker, Tooltip } from 'antd'
 import dayjs from 'dayjs'
 
 interface IProps {
     selectedDate: string
     today: string
-    isEmpty: boolean
     onDateChange: (date: string) => void
     onMonthChange: (offset: number) => void
     onCreate: () => void
@@ -29,7 +28,7 @@ const MonthLabel = ({ date }: { date: string }) => (
     </>
 )
 
-export function BookingToolbar({ selectedDate, today, isEmpty, onDateChange, onMonthChange, onCreate }: IProps) {
+export function BookingToolbar({ selectedDate, today, onDateChange, onMonthChange, onCreate }: IProps) {
     const previousMonth = getMonthStart(selectedDate, -1)
     const nextMonth = getMonthStart(selectedDate, 1)
 
@@ -64,7 +63,6 @@ export function BookingToolbar({ selectedDate, today, isEmpty, onDateChange, onM
                 </Button>
             </div>
             <div className="d-flex align-items-center gap-2 ms-auto">
-                {isEmpty ? <Typography.Text type="secondary">Нет бронирований</Typography.Text> : null}
                 <ConflictSwitch isCompact />
                 <Button type="primary" icon={<PlusOutlined />} aria-label="Новая бронь" onClick={onCreate}>
                     <span className="d-none d-sm-inline">Новая бронь</span>
