@@ -24,10 +24,26 @@ const subscribe = (onChange: () => void) => {
         )
     }
 
+    // Timers stall while the tab is hidden or the device sleeps, so the clock catches up as soon as it is visible.
+    const handleVisibilityChange = () => {
+        if (document.visibilityState !== 'visible') {
+            return
+        }
+
+        clearTimeout(timer)
+        readNow()
+        onChange()
+        scheduleTick()
+    }
+
     readNow()
     scheduleTick()
+    document.addEventListener('visibilitychange', handleVisibilityChange)
 
-    return () => clearTimeout(timer)
+    return () => {
+        clearTimeout(timer)
+        document.removeEventListener('visibilitychange', handleVisibilityChange)
+    }
 }
 
 const getSnapshot = () => snapshot
