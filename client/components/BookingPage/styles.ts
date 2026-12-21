@@ -2,6 +2,7 @@ import { createStyles } from 'antd-style'
 
 export const useStyles = createStyles(({ token, css }) => {
     const narrow = `@media (max-width: ${token.screenSM}px)`
+    const belowDesktop = `@media (max-width: ${token.screenLG}px)`
 
     return {
         dateNav: css`
@@ -46,7 +47,7 @@ export const useStyles = createStyles(({ token, css }) => {
             }
         `,
         createButton: css`
-            ${narrow} {
+            ${belowDesktop} {
                 &.ant-btn {
                     position: fixed;
                     inset-block-end: ${token.marginLG}px;
@@ -62,7 +63,7 @@ export const useStyles = createStyles(({ token, css }) => {
             }
         `,
         createLabel: css`
-            ${narrow} {
+            ${belowDesktop} {
                 display: none;
             }
         `,
