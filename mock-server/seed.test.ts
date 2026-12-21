@@ -23,21 +23,23 @@ const groupByDate = (bookings: ReturnType<typeof generateSampleBookings>) =>
 
 describe('generateSampleBookings', () => {
     it.each([1, 2, 3, 42])(
-        'gives every working day from a week before to two weeks after 1-3 bookings (seed %i)',
+        'gives working days from a week before to two weeks after 0-2 bookings, about one a day (seed %i)',
         (seed) => {
-            const byDate = groupByDate(generateSampleBookings(TODAY, createSeededRandom(seed)))
+            const bookings = generateSampleBookings(TODAY, createSeededRandom(seed))
+            const byDate = groupByDate(bookings)
+            const workingDays = Array.from({ length: 22 }, (_, i) => addDays(TODAY, i - 7)).filter(
+                (date) => !isWeekend(date),
+            )
 
             for (let offset = -7; offset <= 14; offset++) {
                 const date = addDays(TODAY, offset)
                 const count = byDate.get(date)?.length ?? 0
 
-                if (isWeekend(date)) {
-                    expect(count).toBe(0)
-                } else {
-                    expect(count).toBeGreaterThanOrEqual(1)
-                    expect(count).toBeLessThanOrEqual(3)
-                }
+                expect(count).toBeLessThanOrEqual(isWeekend(date) ? 0 : 2)
             }
+
+            expect(bookings.length).toBeGreaterThanOrEqual(workingDays.length * 0.5)
+            expect(bookings.length).toBeLessThanOrEqual(workingDays.length * 1.5)
 
             expect([...byDate.keys()].every((date) => date >= addDays(TODAY, -7) && date <= addDays(TODAY, 14))).toBe(
                 true,

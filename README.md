@@ -240,9 +240,9 @@ submitting and maps the API's violations back onto the form fields.
 - **Storage.** Bookings are stored in the browser's `localStorage` and survive reloads. A production app would keep
   them on a real server.
 - **Sample data.** On the first load, when nothing is stored yet, the app generates sample bookings relative to the
-  user's current date: every working day from one week before today to two weeks after it gets 1 to 3 bookings of
-  different lengths. Together they take at most half of the working day. Every sample booking satisfies all the rules
-  above.
+  user's current date: every working day from one week before today to two weeks after it gets 0 to 2 bookings of
+  different lengths, about one a day on average. Together they take at most half of the working day. Every sample
+  booking satisfies all the rules above.
 - **Latency.** The mock API answers after 400 ms, so loading and saving states are visible.
 
 ## Open questions

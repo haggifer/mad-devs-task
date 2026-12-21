@@ -7,7 +7,7 @@ type Random = () => number
 
 const DAYS_BEFORE = 7
 const DAYS_AFTER = 14
-const MAX_BOOKINGS_PER_DAY = 3
+const MAX_BOOKINGS_PER_DAY = 2
 const DAY_BUDGET_MINUTES = (WORKDAY_END_MINUTES - WORKDAY_START_MINUTES) / 2
 const DURATIONS = [30, 45, 60, 90, 120]
 const START_STEP_MINUTES = 30
@@ -60,7 +60,7 @@ const placeBooking = (date: string, placed: Booking[], budget: number, random: R
 }
 
 const generateDayBookings = (date: string, random: Random) => {
-    const count = 1 + Math.floor(random() * MAX_BOOKINGS_PER_DAY)
+    const count = Math.floor(random() * (MAX_BOOKINGS_PER_DAY + 1))
     const placed: Booking[] = []
     let budget = DAY_BUDGET_MINUTES
 
