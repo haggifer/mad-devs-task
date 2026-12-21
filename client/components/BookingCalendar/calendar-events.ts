@@ -8,6 +8,7 @@ export enum CalendarEventKind {
     Booking = 'booking',
     Unavailable = 'unavailable',
     Slots = 'slots',
+    Now = 'now',
 }
 
 interface CalendarEventsInput {
@@ -122,10 +123,31 @@ const getSlotsEvent = (date: string, now: LocalDateTime): Calendar.EventInput | 
     }
 }
 
+export const getNowOffset = (minutes: number) =>
+    (Math.min(Math.max(minutes, WORKDAY_START_MINUTES), WORKDAY_END_MINUTES) - WORKDAY_START_MINUTES) /
+    (WORKDAY_END_MINUTES - WORKDAY_START_MINUTES)
+
+const getNowEvent = (dates: string[], now: LocalDateTime): Calendar.EventInput | null => {
+    if (!dates.includes(now.date)) {
+        return null
+    }
+
+    return {
+        ...createBackgroundEvent(CalendarEventKind.Now, now.date, WORKDAY_START, WORKDAY_END),
+        extendedProps: { kind: CalendarEventKind.Now, offset: getNowOffset(now.minutes) },
+    }
+}
+
 export const getCalendarEvents = ({ range, bookings, now, savingIds }: CalendarEventsInput): Calendar.EventInput[] => {
     const dates = listDates(range)
     const unavailable = dates.map((date) => getUnavailableEvent(date, now)).filter((event) => event !== null)
     const slots = dates.map((date) => getSlotsEvent(date, now)).filter((event) => event !== null)
+    const nowEvent = getNowEvent(dates, now)
 
-    return [...unavailable, ...slots, ...bookings.map((booking) => toBookingEvent(booking, now, savingIds))]
+    return [
+        ...unavailable,
+        ...slots,
+        ...(nowEvent ? [nowEvent] : []),
+        ...bookings.map((booking) => toBookingEvent(booking, now, savingIds)),
+    ]
 }

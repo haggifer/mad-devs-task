@@ -1,6 +1,7 @@
 import {
     CalendarEventKind,
     getCalendarEvents,
+    getNowOffset,
     getTitleRows,
     isTimeInline,
     toBookingTimes,
@@ -93,5 +94,30 @@ describe('isTimeInline', () => {
         expect(isTimeInline(30, 36)).toBe(false)
         expect(isTimeInline(45, 22)).toBe(true)
         expect(isTimeInline(60, 22)).toBe(false)
+    })
+})
+
+describe('getNowOffset', () => {
+    it('places the current time within the working day, pinned to its edges outside it', () => {
+        expect(getNowOffset(8 * 60)).toBe(0)
+        expect(getNowOffset(9 * 60)).toBe(0)
+        expect(getNowOffset(13 * 60 + 30)).toBe(0.5)
+        expect(getNowOffset(18 * 60)).toBe(1)
+        expect(getNowOffset(20 * 60)).toBe(1)
+    })
+})
+
+describe('the current time line', () => {
+    it('is drawn on today only, and only when today is shown', () => {
+        const events = getCalendarEvents({ range: RANGE, bookings: [], now: NOW, savingIds: [] })
+        const later = getCalendarEvents({
+            range: { from: '2027-01-04', to: '2027-01-10' },
+            bookings: [],
+            now: NOW,
+            savingIds: [],
+        })
+
+        expect(byKind(events, CalendarEventKind.Now).map((event) => event.id)).toEqual(['now-2026-12-23'])
+        expect(byKind(later, CalendarEventKind.Now)).toEqual([])
     })
 })

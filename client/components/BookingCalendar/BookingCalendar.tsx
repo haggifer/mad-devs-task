@@ -116,6 +116,17 @@ export function BookingCalendar({
     }
 
     const renderEventContent = ({ event, timeText }: Calendar.EventContentInfo) => {
+        if (event.extendedProps.kind === CalendarEventKind.Now) {
+            const percent = Number(event.extendedProps.offset) * 100
+
+            return (
+                <div
+                    className={styles.nowLine}
+                    style={{ insetBlockStart: `${percent}%`, transform: `translateY(-${percent}%)` }}
+                />
+            )
+        }
+
         if (event.extendedProps.kind === CalendarEventKind.Slots) {
             const date = String(event.extendedProps.date)
 
@@ -191,7 +202,6 @@ export function BookingCalendar({
                 dayHeaderFormat={DAY_HEADER_FORMAT}
                 columnWidth={COLUMN_WIDTH}
                 height="100%"
-                nowIndicator
                 editable={false}
                 eventStartEditable
                 eventDurationEditable={false}

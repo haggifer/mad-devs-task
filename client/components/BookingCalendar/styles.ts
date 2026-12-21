@@ -23,7 +23,6 @@ export const useStyles = createStyles(({ token, css }) => ({
             --ec-today-bg-color: ${token.colorPrimaryBg};
             --ec-event-bg-color: ${token.colorPrimary};
             --ec-event-text-color: ${token.colorTextLightSolid};
-            --ec-now-indicator-color: ${token.colorError};
             --ec-bg-event-opacity: 1;
             font-family: ${token.fontFamily};
             font-size: ${token.fontSizeSM}px;
@@ -104,6 +103,12 @@ export const useStyles = createStyles(({ token, css }) => ({
             pointer-events: auto;
         }
 
+        .ec-bg-event.is-now {
+            z-index: 1;
+            background: transparent;
+            pointer-events: none;
+        }
+
         .ec-event.is-booking {
             border-radius: ${token.borderRadiusSM}px;
             cursor: pointer;
@@ -161,6 +166,24 @@ export const useStyles = createStyles(({ token, css }) => ({
            With a line height below the font's own height that box sticks out of every title, even one that fits. */
         &.ant-typography > em:empty {
             font-size: 0;
+        }
+    `,
+    nowLine: css`
+        position: absolute;
+        inset-inline: 0;
+        height: 2px;
+        background: ${token.colorError};
+
+        &::before {
+            position: absolute;
+            inset-block-start: 50%;
+            inset-inline-start: -5px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: inherit;
+            content: '';
+            translate: 0 -50%;
         }
     `,
     overlay: css`
