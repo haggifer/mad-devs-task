@@ -14,3 +14,10 @@ body {
     display: flex;
     flex-direction: column;
 }
+
+/* On a touch screen a tooltip opens on tap and stays until the next tap, so touch screens show none. */
+@media (hover: none) {
+    body .ant-tooltip {
+        display: none;
+    }
+}

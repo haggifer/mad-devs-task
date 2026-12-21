@@ -104,7 +104,8 @@ public/         mockServiceWorker.js
   line stacked (30 minutes at small row heights, 45 minutes at the smallest) shows them on one line, time first,
   with the title cut by an ellipsis. A title wraps onto as many lines as the booking's height allows, with
   Russian hyphenation; only when it still doesn't fit is it cut with an ellipsis, and hovering it then shows the full
-  title in a tooltip below. Untitled bookings show «Без названия» in a lighter italic.
+  title in a tooltip below. Touch screens show no tooltips, since a tap would open one and leave it open. Untitled
+  bookings show «Без названия» in a lighter italic.
 
 ### Sizes
 
