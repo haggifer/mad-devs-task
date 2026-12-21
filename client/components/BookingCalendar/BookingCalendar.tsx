@@ -7,18 +7,16 @@ import {
     getTitleRows,
     SHORT_BOOKING_MINUTES,
     toBookingTimes,
-    toClockTime,
 } from '@/client/components/BookingCalendar/calendar-events'
 import { useStyles } from '@/client/components/BookingCalendar/styles'
 import { useSlotHeight } from '@/client/hooks/useSlotHeight'
-import { useSlotHoverLine } from '@/client/hooks/useSlotHoverLine'
 import { TIME_STEP_MINUTES, WORKDAY_END_MINUTES, WORKDAY_START_MINUTES } from '@/shared/constants'
-import { listDates, toDateString, toTime } from '@/shared/time'
+import { listDates, toTime } from '@/shared/time'
 import type { Booking, BookingInput, DateRange, LocalDateTime } from '@/shared/types'
 import { EventCalendar, Interaction, TimeGrid, type Calendar } from '@event-calendar/react'
 import '@event-calendar/react/index.css'
 import { Spin, Typography } from 'antd'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type MouseEvent } from 'react'
 
 type BookingTimes = Omit<BookingInput, 'title'>
 
@@ -33,7 +31,6 @@ interface IProps {
     onBookingClick: (booking: Booking) => void
     onBookingDrop: (booking: Booking, times: BookingTimes) => void
     canDrop: (booking: Booking, times: BookingTimes) => boolean
-    canCreateAt: (date: string, start: string) => boolean
 }
 
 const PLUGINS = [TimeGrid, Interaction]
@@ -76,25 +73,22 @@ export function BookingCalendar({
     onBookingClick,
     onBookingDrop,
     canDrop,
-    canCreateAt,
 }: IProps) {
     const { styles, cx } = useStyles()
     const containerRef = useRef<HTMLDivElement>(null)
-    const calendarRef = useRef<Calendar>(null)
 
     const slotHeight = useSlotHeight(containerRef, SLOT_LIMITS)
-    const { hoverLine, handlePointerMove, clearHoverLine } = useSlotHoverLine({
-        containerRef,
-        calendarRef,
-        slotHeight,
-        slotMinutes: SLOT_MINUTES,
-        canCreateAt: (date) => canCreateAt(toDateString(date), toClockTime(date)),
-    })
 
     const dates = listDates(range)
     const events = getCalendarEvents({ range, bookings, now, isLoading, savingIds })
 
-    const handleDateClick = ({ date }: Calendar.DateClickInfo) => onSlotClick(toDateString(date), toClockTime(date))
+    const handleSlotsClick = (date: string, event: MouseEvent<HTMLElement>) => {
+        const start = (event.target as HTMLElement).dataset.start
+
+        if (start) {
+            onSlotClick(date, start)
+        }
+    }
 
     const handleEventClick = ({ event }: Calendar.EventClickInfo) => {
         const booking = getEventBooking(event)
@@ -121,6 +115,18 @@ export function BookingCalendar({
     const renderEventContent = ({ event, timeText }: Calendar.EventContentInfo) => {
         if (event.extendedProps.kind === CalendarEventKind.Loading) {
             return <Spin aria-label="Загрузка бронирований" />
+        }
+
+        if (event.extendedProps.kind === CalendarEventKind.Slots) {
+            const date = String(event.extendedProps.date)
+
+            return (
+                <div className={styles.slots} aria-hidden onClick={(clickEvent) => handleSlotsClick(date, clickEvent)}>
+                    {(event.extendedProps.starts as string[]).map((start) => (
+                        <div key={start} className={styles.slot} data-start={start} />
+                    ))}
+                </div>
+            )
         }
 
         const booking = getEventBooking(event)
@@ -170,16 +176,8 @@ export function BookingCalendar({
     }, [range.from, range.to, scrollDate])
 
     return (
-        <div
-            ref={containerRef}
-            className={styles.container}
-            onPointerMove={handlePointerMove}
-            onPointerLeave={clearHoverLine}
-            onPointerDown={clearHoverLine}
-            onScrollCapture={clearHoverLine}
-        >
+        <div ref={containerRef} className={styles.container}>
             <EventCalendar
-                ref={calendarRef}
                 plugins={PLUGINS}
                 view="timeGridWeek"
                 date={range.from}
@@ -208,18 +206,10 @@ export function BookingCalendar({
                 dragScroll
                 events={events}
                 eventContent={renderEventContent}
-                dateClick={handleDateClick}
                 eventClick={handleEventClick}
                 dragConstraint={handleDragConstraint}
                 eventDrop={handleEventDrop}
             />
-            {hoverLine ? (
-                <div
-                    className={styles.hoverLine}
-                    style={{ top: hoverLine.top, left: hoverLine.left, width: hoverLine.width }}
-                    aria-hidden
-                />
-            ) : null}
         </div>
     )
 }

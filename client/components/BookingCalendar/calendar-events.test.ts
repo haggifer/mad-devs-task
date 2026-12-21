@@ -30,10 +30,24 @@ describe('getCalendarEvents', () => {
         expect(unavailable[2].end).toEqual(toCalendarDate('2026-12-23', '10:20'))
     })
 
-    it('shows loading on working days only', () => {
+    it('shows loading on working days only, without slots', () => {
         const events = getCalendarEvents({ range: RANGE, bookings: [], now: NOW, isLoading: true, savingIds: [] })
 
         expect(byKind(events, CalendarEventKind.Loading)).toHaveLength(5)
+        expect(byKind(events, CalendarEventKind.Slots)).toEqual([])
+    })
+
+    it('adds clickable slots on bookable time only, from the next step today', () => {
+        const events = getCalendarEvents({ range: RANGE, bookings: [], now: NOW, isLoading: false, savingIds: [] })
+        const slots = byKind(events, CalendarEventKind.Slots)
+
+        expect(slots.map((event) => [event.id, event.start])).toEqual([
+            ['slots-2026-12-23', toCalendarDate('2026-12-23', '10:30')],
+            ['slots-2026-12-24', toCalendarDate('2026-12-24', '09:00')],
+            ['slots-2026-12-25', toCalendarDate('2026-12-25', '09:00')],
+        ])
+        expect(slots[0].extendedProps).toMatchObject({ date: '2026-12-23', starts: expect.arrayContaining(['10:30']) })
+        expect(slots[0].extendedProps?.starts).toHaveLength(30)
     })
 
     it('makes finished and saving bookings not draggable', () => {

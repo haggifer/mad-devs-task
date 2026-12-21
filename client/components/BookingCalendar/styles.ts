@@ -66,6 +66,11 @@ export const useStyles = createStyles(({ token, css }) => ({
             cursor: not-allowed;
         }
 
+        .ec-bg-event.is-slots {
+            background: transparent;
+            pointer-events: auto;
+        }
+
         .ec-bg-event.is-loading {
             background: ${token.colorFillSecondary};
             display: flex;
@@ -114,14 +119,28 @@ export const useStyles = createStyles(({ token, css }) => ({
             hyphens: auto;
         }
     `,
-    hoverLine: css`
+    slots: css`
         position: absolute;
-        z-index: 2;
-        height: 2px;
-        margin-top: -1px;
-        border-radius: 1px;
-        background: ${token.colorTextQuaternary};
-        pointer-events: none;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+    `,
+    slot: css`
+        position: relative;
+        flex: 1;
+        cursor: pointer;
+
+        @media (hover: hover) {
+            &:hover::before {
+                content: '';
+                position: absolute;
+                inset-inline: 0;
+                top: -1px;
+                height: 2px;
+                border-radius: 1px;
+                background: ${token.colorTextQuaternary};
+            }
+        }
     `,
     untitled: css`
         &&.ant-typography {

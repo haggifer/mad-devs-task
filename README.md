@@ -121,7 +121,9 @@ Sizes come from the font size and the layout, not from the screen. A cell never 
 ### Interactions
 
 - **Hovering an empty slot** with a mouse shows a dimmed grey line where a click would start the booking. It appears
-  only on bookable time and disappears over bookings.
+  only on bookable time and disappears over bookings. It is pure CSS: every bookable day gets a background event
+  holding a column of 15-minute slot elements, each drawing the line on `:hover`. The same slot elements take the
+  click, so they also decide the new booking's start.
 - **Click an empty slot** in an available day to open the create form. The start is the clicked 15-minute slot and the
   end is one hour later, cut at 18:00.
 - **The form** picks start and end with antd time pickers in 15-minute steps, limited to the working day. Changing the

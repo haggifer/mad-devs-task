@@ -1,6 +1,6 @@
 import { isBookingFinished } from '@/shared/booking-rules'
-import { WORKDAY_END_MINUTES, WORKDAY_START_MINUTES } from '@/shared/constants'
-import { isWeekend, listDates, toDateString, toTime } from '@/shared/time'
+import { TIME_STEP_MINUTES, WORKDAY_END_MINUTES, WORKDAY_START_MINUTES } from '@/shared/constants'
+import { ceilToStep, isWeekend, listDates, toDateString, toTime } from '@/shared/time'
 import type { Booking, BookingInput, DateRange, LocalDateTime } from '@/shared/types'
 import type { Calendar } from '@event-calendar/react'
 
@@ -8,6 +8,7 @@ export enum CalendarEventKind {
     Booking = 'booking',
     Unavailable = 'unavailable',
     Loading = 'loading',
+    Slots = 'slots',
 }
 
 interface CalendarEventsInput {
@@ -101,6 +102,24 @@ const getUnavailableEvent = (date: string, now: LocalDateTime) => {
     return createBackgroundEvent(CalendarEventKind.Unavailable, date, WORKDAY_START, passedUntil)
 }
 
+const getSlotsEvent = (date: string, now: LocalDateTime): Calendar.EventInput | null => {
+    const firstStart =
+        date === now.date ? Math.max(ceilToStep(now.minutes), WORKDAY_START_MINUTES) : WORKDAY_START_MINUTES
+    const starts = Array.from(
+        { length: Math.max((WORKDAY_END_MINUTES - firstStart) / TIME_STEP_MINUTES, 0) },
+        (_, index) => toTime(firstStart + index * TIME_STEP_MINUTES),
+    )
+
+    if (isWeekend(date) || date < now.date || !starts.length) {
+        return null
+    }
+
+    return {
+        ...createBackgroundEvent(CalendarEventKind.Slots, date, starts[0], WORKDAY_END),
+        extendedProps: { kind: CalendarEventKind.Slots, date, starts },
+    }
+}
+
 export const getCalendarEvents = ({
     range,
     bookings,
@@ -116,5 +135,7 @@ export const getCalendarEvents = ({
               .map((date) => createBackgroundEvent(CalendarEventKind.Loading, date, WORKDAY_START, WORKDAY_END))
         : []
 
-    return [...unavailable, ...loading, ...bookings.map((booking) => toBookingEvent(booking, now, savingIds))]
+    const slots = isLoading ? [] : dates.map((date) => getSlotsEvent(date, now)).filter((event) => event !== null)
+
+    return [...unavailable, ...loading, ...slots, ...bookings.map((booking) => toBookingEvent(booking, now, savingIds))]
 }
