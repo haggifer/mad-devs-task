@@ -82,7 +82,8 @@ public/         mockServiceWorker.js
 - **One month at a time, scrolled freely sideways.** The grid shows the whole weeks that cover one calendar month:
   from the Monday on or before the 1st to the Sunday on or after the last day, 5 or 6 weeks. Each day is a column of
   fixed width, and the row of days scrolls without snapping. The hour labels stay pinned on the left, so the time
-  stays readable after scrolling. Buttons move to the previous or next month.
+  stays readable after scrolling. Buttons labelled with the previous and next month's names (shortened on narrow
+  screens) move to that month.
 - **Opening a date.** On load the grid opens the current month and scrolls to today. Picking a date opens its month
   and scrolls to that day; «Сегодня» does the same for today. The chosen date is kept in the URL (`?date=`).
 - **Weeks are marked.** Each Monday column has a stronger left border. Day headers show the weekday, the date and the
@@ -121,24 +122,25 @@ Sizes come from the font size and the layout, not from the screen. A cell never 
 
 ### Interactions
 
-- **Hovering an empty slot** with a mouse shows a light grey line where a click would start the booking, and the
-  slot's background fades in over 0.15 s. It appears
+- **Hovering an empty slot** with a mouse shows a light grey line, fading in over 0.15 s, where a click would start the
+  booking. It appears
   only on bookable time and disappears over bookings. It is pure CSS: every bookable day gets a background event
   holding a column of 15-minute slot elements, each drawing the line on `:hover`. The same slot elements take the
   click, so they also decide the new booking's start.
 - **Click an empty slot** in an available day to open the create form. The start is the clicked 15-minute slot and the
   end is one hour later, cut at 18:00.
-- **The form** picks start and end with antd time pickers in 15-minute steps, limited to the working day. Changing the
-  start moves the end with it, keeping the duration.
-- **Click a booking** to open the edit form. Finished bookings open read-only.
+- **The form** asks for the title first, then the date, start and end. Start and end use antd time pickers in
+  15-minute steps, limited to the working day. Changing the start moves the end with it, keeping the duration.
+- **Click a booking** to open the edit form. A finished booking opens no form: a notification says it can't be
+  changed.
 - **Drag a booking** to move it, in 15-minute steps, to another time or another day; its duration stays the same. On a
   touch screen a booking is picked up by a long press, so a swipe still scrolls the grid. Dragging near the edge
   scrolls the grid. Finished bookings cannot be dragged. Bookings cannot be resized by dragging.
 - **While dragging**, the booking only moves to spots that pass every rule the UI can check: not in the past, not on
   a weekend, inside working hours, no overlap with a visible booking. On a spot that breaks one, it stays at the last
   allowed spot, so an invalid drop never sends a request.
-- **Dropping** saves the move in the background. The booking stays at the new spot, lighter and with a spinner, while
-  it saves. If the save fails, the booking returns to its old spot and the edit form opens with the dropped date and
+- **Dropping** saves the move. The booking stays at the new spot, and a light grey veil with a spinner covers the
+  calendar until the save finishes, so nothing else can be changed meanwhile. If the save fails, the booking returns to its old spot and the edit form opens with the dropped date and
   times and the server's error, including the suggested start on a conflict.
 - **Keyboard users** create and edit bookings through the «Новая бронь» button and the edit form; dragging is not
   needed for any task. Bookings in the grid are focusable buttons.
