@@ -1,3 +1,4 @@
+import { useStyles } from '@/client/components/BookingPage/styles'
 import { ConflictSwitch } from '@/client/components/ConflictSwitch'
 import { getMonthStart } from '@/shared/time'
 import { AimOutlined, LeftOutlined, PlusOutlined, RightOutlined } from '@ant-design/icons'
@@ -29,6 +30,8 @@ const MonthLabel = ({ date }: { date: string }) => (
 )
 
 export function BookingToolbar({ selectedDate, today, onDateChange, onMonthChange, onCreate }: IProps) {
+    const { styles } = useStyles()
+
     const previousMonth = getMonthStart(selectedDate, -1)
     const nextMonth = getMonthStart(selectedDate, 1)
 
@@ -36,6 +39,7 @@ export function BookingToolbar({ selectedDate, today, onDateChange, onMonthChang
         <div className="d-flex flex-wrap align-items-center gap-2">
             <div className="d-flex align-items-center gap-1">
                 <Button
+                    className={styles.monthButton}
                     icon={<LeftOutlined />}
                     aria-label={`Предыдущий месяц: ${formatWith(MONTH_FORMAT, previousMonth)}`}
                     onClick={() => onMonthChange(-1)}
@@ -43,7 +47,7 @@ export function BookingToolbar({ selectedDate, today, onDateChange, onMonthChang
                     <MonthLabel date={previousMonth} />
                 </Button>
                 <DatePicker
-                    style={{ width: '8.5rem' }}
+                    className={styles.datePicker}
                     aria-label="Перейти к дате"
                     allowClear={false}
                     format="D MMM YYYY"
@@ -54,6 +58,7 @@ export function BookingToolbar({ selectedDate, today, onDateChange, onMonthChang
                     <Button icon={<AimOutlined />} aria-label="Сегодня" onClick={() => onDateChange(today)} />
                 </Tooltip>
                 <Button
+                    className={styles.monthButton}
                     icon={<RightOutlined />}
                     iconPlacement="end"
                     aria-label={`Следующий месяц: ${formatWith(MONTH_FORMAT, nextMonth)}`}
