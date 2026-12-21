@@ -176,7 +176,7 @@ export function BookingCalendar({
     }, [range.from, range.to, scrollDate, scrollRequest])
 
     return (
-        <div ref={containerRef} className={styles.container} aria-busy={isLoading || isLocked}>
+        <div ref={containerRef} className={styles.container} aria-busy={isLoading || isLocked} inert={isLocked}>
             {isLoading || isLocked ? (
                 <div className={styles.overlay}>
                     <Spin aria-label={isLocked ? 'Сохранение брони' : 'Загрузка бронирований'} />
