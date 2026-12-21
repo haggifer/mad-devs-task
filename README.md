@@ -3,6 +3,8 @@
 A booking interface for one meeting room within a working day (09:00–18:00): pick a date, see its bookings, create,
 edit, move and delete them.
 
+**Demo:** https://mad-devs-task.vercel.app
+
 ## How to run
 
 Requirements: Node.js 20 or later and pnpm 11.
@@ -27,7 +29,7 @@ browser's `localStorage` with sample bookings; clear the site's data to start ov
   with a suggested start; the forced-conflict demo switch; the range request; polling; layouts for every target
   viewport; unit and integration tests.
 - **Not done:** end-to-end tests (Playwright with axe), a button to reset the sample data, keyboard dragging (the form
-  covers every task instead), a deployed demo link.
+  covers every task instead).
 - **Time spent:** _to be filled in._
 
 ## Tech stack
@@ -44,7 +46,7 @@ browser's `localStorage` with sample bookings; clear the site's data to start ov
 | Server state    | TanStack Query                                                         | One query per displayed month range. See [Loading and staying in sync](#loading-and-staying-in-sync).                                                                                                                                                                               |
 | Client state    | Zustand                                                                | The forced-conflict demo switch. The chosen date lives in the URL (`?date=YYYY-MM-DD`).                                                                                                                                                                                             |
 | Forms           | react-hook-form + Zod (`@hookform/resolvers`)                          | The form and the mock API use the same schema and rule functions.                                                                                                                                                                                                                   |
-| Mock API        | MSW 3 (browser worker), data in `localStorage`                         | The app mounts only after the worker has started. The worker also runs in a deployed demo, which has no other back end. A real API would replace it without changes to the UI.                                                                                                      |
+| Mock API        | MSW 3 (browser worker), data in `localStorage`                         | The page renders at once; API requests wait until the worker has started. The worker also runs in a deployed demo, which has no other back end. A real API would replace it without changes to the UI.                                                                              |
 | Tests           | Vitest + React Testing Library + user-event, jsdom                     | MSW's Node server answers with the same handlers as the browser worker.                                                                                                                                                                                                             |
 | Tooling         | pnpm, ESLint, Prettier                                                 |                                                                                                                                                                                                                                                                                     |
 
