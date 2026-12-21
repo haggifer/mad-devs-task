@@ -3,7 +3,7 @@ import {
     getCalendarEvents,
     getNowOffset,
     getTitleRows,
-    isTimeInline,
+    hasRoomForTime,
     toBookingTimes,
     toCalendarDate,
 } from '@/client/components/BookingCalendar/calendar-events'
@@ -73,9 +73,10 @@ describe('getTitleRows', () => {
         expect(getTitleRows(45, 22)).toBe(1)
     })
 
-    it('gives a 30-minute booking one title line, stacked or beside the time', () => {
+    it('gives short bookings one title line, under the time or alone', () => {
         expect(getTitleRows(30, 40)).toBe(1)
         expect(getTitleRows(30, 22)).toBe(1)
+        expect(getTitleRows(45, 22)).toBe(1)
     })
 })
 
@@ -89,13 +90,13 @@ describe('toBookingTimes', () => {
     })
 })
 
-describe('isTimeInline', () => {
-    it('puts the time beside the title only when the time and one title line do not fit stacked', () => {
-        expect(isTimeInline(30, 22)).toBe(true)
-        expect(isTimeInline(30, 35)).toBe(true)
-        expect(isTimeInline(30, 36)).toBe(false)
-        expect(isTimeInline(45, 22)).toBe(true)
-        expect(isTimeInline(60, 22)).toBe(false)
+describe('hasRoomForTime', () => {
+    it('shows the time only when it fits above one title line', () => {
+        expect(hasRoomForTime(30, 22)).toBe(false)
+        expect(hasRoomForTime(30, 35)).toBe(false)
+        expect(hasRoomForTime(30, 36)).toBe(true)
+        expect(hasRoomForTime(45, 22)).toBe(false)
+        expect(hasRoomForTime(60, 22)).toBe(true)
     })
 })
 

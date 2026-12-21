@@ -5,7 +5,7 @@ import {
     getCalendarEvents,
     getEventBooking,
     getTitleRows,
-    isTimeInline,
+    hasRoomForTime,
     toBookingTimes,
 } from '@/client/components/BookingCalendar/calendar-events'
 import { useStyles } from '@/client/components/BookingCalendar/styles'
@@ -159,8 +159,10 @@ export function BookingCalendar({
         )
 
         return (
-            <div className={cx(styles.eventBody, isTimeInline(durationMinutes, slotHeight) && styles.inlineEventBody)}>
-                <span className={styles.eventTime}>{timeText}</span>
+            <div className={styles.eventBody}>
+                <span className={hasRoomForTime(durationMinutes, slotHeight) ? styles.eventTime : 'visually-hidden'}>
+                    {timeText}
+                </span>
                 {title}
             </div>
         )

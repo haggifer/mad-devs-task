@@ -34,13 +34,15 @@ const TIME_BLOCK_HEIGHT = BOOKING_TEXT.timeSize * BOOKING_TEXT.lineHeight + BOOK
 const getContentHeight = (durationMinutes: number, slotHeight: number) =>
     (durationMinutes / BOOKING_TEXT.slotMinutes) * slotHeight - BOOKING_TEXT.padding
 
-export const isTimeInline = (durationMinutes: number, slotHeight: number) =>
-    getContentHeight(durationMinutes, slotHeight) < TIME_BLOCK_HEIGHT + TITLE_LINE_HEIGHT
+export const hasRoomForTime = (durationMinutes: number, slotHeight: number) =>
+    getContentHeight(durationMinutes, slotHeight) >= TIME_BLOCK_HEIGHT + TITLE_LINE_HEIGHT
 
 export const getTitleRows = (durationMinutes: number, slotHeight: number) => {
     const height = getContentHeight(durationMinutes, slotHeight)
 
-    return isTimeInline(durationMinutes, slotHeight) ? 1 : Math.floor((height - TIME_BLOCK_HEIGHT) / TITLE_LINE_HEIGHT)
+    return hasRoomForTime(durationMinutes, slotHeight)
+        ? Math.floor((height - TIME_BLOCK_HEIGHT) / TITLE_LINE_HEIGHT)
+        : 1
 }
 
 const LAST_START_MINUTES = WORKDAY_END_MINUTES - MIN_DURATION_MINUTES

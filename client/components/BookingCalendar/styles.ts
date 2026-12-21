@@ -135,18 +135,7 @@ export const useStyles = createStyles(({ token, css }) => ({
         overflow: hidden;
         line-height: ${BOOKING_TEXT.lineHeight};
     `,
-    inlineEventBody: css`
-        flex-direction: row;
-        align-items: baseline;
-        gap: ${token.marginXXS}px;
-
-        && > .ant-typography {
-            flex: 1 1 0;
-            min-width: 0;
-        }
-    `,
     eventTime: css`
-        flex-shrink: 0;
         font-size: ${BOOKING_TEXT.timeSize}px;
         white-space: nowrap;
     `,
