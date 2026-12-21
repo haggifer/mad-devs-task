@@ -18,8 +18,12 @@ export const createBooking = async (input: BookingInput): Promise<Booking> => {
     return response.data
 }
 
+// A PATCH keeps every field it leaves out, so an absent title must still be sent to clear the stored one.
 export const updateBooking = async (id: string, input: BookingInput): Promise<Booking> => {
-    const response = await http.patch<Booking>(`/bookings/${encodeURIComponent(id)}`, input)
+    const response = await http.patch<Booking>(`/bookings/${encodeURIComponent(id)}`, {
+        ...input,
+        title: input.title ?? '',
+    })
 
     return response.data
 }

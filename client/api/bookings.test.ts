@@ -62,6 +62,12 @@ describe('booking resource functions', () => {
         expect(await getBookings({ from: '2026-12-21', to: '2026-12-27' })).toEqual([updated])
     })
 
+    it('clear the stored title when an edit leaves it out', async () => {
+        const updated = await updateBooking('tue', { date: '2026-12-22', start: '10:00', end: '11:00' })
+
+        expect(updated).toEqual({ id: 'tue', date: '2026-12-22', start: '10:00', end: '11:00' })
+    })
+
     it('turn a conflict into an ApiError with the suggested start', async () => {
         const error = await catchError(createBooking({ date: '2026-12-22', start: '10:30', end: '11:30' }))
 
