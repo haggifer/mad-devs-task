@@ -43,6 +43,19 @@ export const toLocalDateTime = (now: Date): LocalDateTime => ({
 
 export const ceilToStep = (minutes: number) => Math.ceil(minutes / TIME_STEP_MINUTES) * TIME_STEP_MINUTES
 
+export const listDates = ({ from, to }: DateRange) => {
+    const dates: string[] = []
+
+    for (let date = from; date <= to; date = addDays(date, 1)) {
+        dates.push(date)
+    }
+
+    return dates
+}
+
+export const getMonthStart = (date: string, monthOffset = 0) =>
+    fromUtcDate(new Date(Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1 + monthOffset, 1)))
+
 export const getMonthRange = (date: string): DateRange => {
     const firstDay = `${date.slice(0, 7)}-01`
     const lastDay = getLastDayOfMonth(date)

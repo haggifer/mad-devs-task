@@ -2,9 +2,11 @@ import {
     addDays,
     ceilToStep,
     getMonthRange,
+    getMonthStart,
     isDateString,
     isTimeString,
     isWeekend,
+    listDates,
     toDateString,
     toLocalDateTime,
     toMinutes,
@@ -73,6 +75,25 @@ describe('ceilToStep', () => {
         expect(ceilToStep(600)).toBe(600)
         expect(ceilToStep(600.5)).toBe(615)
         expect(ceilToStep(607)).toBe(615)
+    })
+})
+
+describe('listDates', () => {
+    it('lists every date of the range, both ends included', () => {
+        expect(listDates({ from: '2026-12-30', to: '2027-01-02' })).toEqual([
+            '2026-12-30',
+            '2026-12-31',
+            '2027-01-01',
+            '2027-01-02',
+        ])
+    })
+})
+
+describe('getMonthStart', () => {
+    it('returns the first day of the month, moved by whole months', () => {
+        expect(getMonthStart('2026-12-21')).toBe('2026-12-01')
+        expect(getMonthStart('2026-12-21', 1)).toBe('2027-01-01')
+        expect(getMonthStart('2026-01-31', -1)).toBe('2025-12-01')
     })
 })
 
