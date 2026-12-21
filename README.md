@@ -32,21 +32,21 @@ browser's `localStorage` with sample bookings; clear the site's data to start ov
 
 ## Tech stack
 
-| Concern | Choice | Notes |
-|---------|--------|-------|
-| Language | TypeScript (strict) | |
-| Framework | Next.js 16 (App Router), React 19 | One page. The booking UI renders in the browser only, because the mock API, the stored data and the current time all live there. |
-| UI components | Ant Design 6 | `ru_RU` locale, `@ant-design/nextjs-registry`. Forms, date and time pickers, modal, notifications, switch, spinner. |
-| Styling | antd-style, Bootstrap utility classes (`bootstrap-utilities.css` only) | Utility classes for simple layout, `createStyles` with antd tokens for the rest. All colours come from antd's theme tokens. |
-| Calendar grid | EventCalendar (`@event-calendar/react`, MIT) | Its `columnWidth` gives fixed-width day columns that scroll sideways, and it handles clicks, dragging with 15-minute snapping, drop checks and the now line. FullCalendar (`dayMinWidth`) and DayPilot (fixed column width) charge for fixed-width columns. See [Calendar grid](#calendar-grid). |
-| Dates in the UI | Day.js | Required by antd's pickers. The booking rules work on `YYYY-MM-DD` and `HH:mm` strings and minutes since midnight, so they need no date library. |
-| HTTP client | Axios | One instance with one error normaliser: conflict, not found, validation, network, unknown. |
-| Server state | TanStack Query | One query per displayed month range. See [Loading and staying in sync](#loading-and-staying-in-sync). |
-| Client state | Zustand | The forced-conflict demo switch. The chosen date lives in the URL (`?date=YYYY-MM-DD`). |
-| Forms | react-hook-form + Zod (`@hookform/resolvers`) | The form and the mock API use the same schema and rule functions. |
-| Mock API | MSW 3 (browser worker), data in `localStorage` | The app mounts only after the worker has started. The worker also runs in a deployed demo, which has no other back end. A real API would replace it without changes to the UI. |
-| Tests | Vitest + React Testing Library + user-event, jsdom | MSW's Node server answers with the same handlers as the browser worker. |
-| Tooling | pnpm, ESLint, Prettier | |
+| Concern         | Choice                                                                 | Notes                                                                                                                                                                                                                                                                                            |
+| --------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Language        | TypeScript (strict)                                                    |                                                                                                                                                                                                                                                                                                  |
+| Framework       | Next.js 16 (App Router), React 19                                      | One page. The booking UI renders in the browser only, because the mock API, the stored data and the current time all live there.                                                                                                                                                                 |
+| UI components   | Ant Design 6                                                           | `ru_RU` locale, `@ant-design/nextjs-registry`. Forms, date and time pickers, modal, notifications, switch, spinner.                                                                                                                                                                              |
+| Styling         | antd-style, Bootstrap utility classes (`bootstrap-utilities.css` only) | Utility classes for simple layout, `createStyles` with antd tokens for the rest. All colours come from antd's theme tokens.                                                                                                                                                                      |
+| Calendar grid   | EventCalendar (`@event-calendar/react`, MIT)                           | Its `columnWidth` gives fixed-width day columns that scroll sideways, and it handles clicks, dragging with 15-minute snapping, drop checks and the now line. FullCalendar (`dayMinWidth`) and DayPilot (fixed column width) charge for fixed-width columns. See [Calendar grid](#calendar-grid). |
+| Dates in the UI | Day.js                                                                 | Required by antd's pickers. The booking rules work on `YYYY-MM-DD` and `HH:mm` strings and minutes since midnight, so they need no date library.                                                                                                                                                 |
+| HTTP client     | Axios                                                                  | One instance with one error normaliser: conflict, not found, validation, network, unknown.                                                                                                                                                                                                       |
+| Server state    | TanStack Query                                                         | One query per displayed month range. See [Loading and staying in sync](#loading-and-staying-in-sync).                                                                                                                                                                                            |
+| Client state    | Zustand                                                                | The forced-conflict demo switch. The chosen date lives in the URL (`?date=YYYY-MM-DD`).                                                                                                                                                                                                          |
+| Forms           | react-hook-form + Zod (`@hookform/resolvers`)                          | The form and the mock API use the same schema and rule functions.                                                                                                                                                                                                                                |
+| Mock API        | MSW 3 (browser worker), data in `localStorage`                         | The app mounts only after the worker has started. The worker also runs in a deployed demo, which has no other back end. A real API would replace it without changes to the UI.                                                                                                                   |
+| Tests           | Vitest + React Testing Library + user-event, jsdom                     | MSW's Node server answers with the same handlers as the browser worker.                                                                                                                                                                                                                          |
+| Tooling         | pnpm, ESLint, Prettier                                                 |                                                                                                                                                                                                                                                                                                  |
 
 Development was test-driven for the booking rules, the date helpers, the sample data, the mock API and the API layer:
 each got failing tests first. The form, the calendar's event mapping and the new-booking defaults have tests as well.
@@ -99,10 +99,10 @@ public/         mockServiceWorker.js
 
 Sizes come from the font size and the layout, not from the screen. A cell never shrinks below its minimum.
 
-| | Minimum | Maximum | Between the two |
-|---|---|---|---|
-| Hour row height | 2.75rem: a 30-minute booking still fits one line of text | 5rem | The free height divided by nine |
-| Day column width | 6rem: fits the day header and a time range such as «10:00–11:30» | 12rem | The free width divided by seven, so a whole week shows where it fits |
+|                  | Minimum                                                          | Maximum | Between the two                                                      |
+| ---------------- | ---------------------------------------------------------------- | ------- | -------------------------------------------------------------------- |
+| Hour row height  | 2.75rem: a 30-minute booking still fits one line of text         | 5rem    | The free height divided by nine                                      |
+| Day column width | 6rem: fits the day header and a time range such as «10:00–11:30» | 12rem   | The free width divided by seven, so a whole week shows where it fits |
 
 - **Column width** is a CSS `clamp()` passed to EventCalendar's `columnWidth`.
 - **Row height** is measured in JavaScript (`client/hooks/useSlotHeight.ts`), the one visual job not done in CSS:
@@ -156,29 +156,29 @@ Sizes come from the font size and the layout, not from the screen. A cell never 
 Every target shows all nine hour rows at once, without vertical scrolling, in portrait orientation. Checked in Chrome
 with the page in frames of each viewport's size, less the browser's own toolbars:
 
-| Device | Viewport (CSS px) | Row height per hour |
-|--------|-------------------|---------------------|
-| Full HD monitor | 1920 × 1080 | 80 px (maximum) |
-| Laptop | 1366 × 768 | 60 px |
-| 10" tablet (iPad 10th gen) | 820 × 1180 | 80 px (maximum) |
-| 7" tablet | 600 × 960 | 80 px (maximum) |
-| Current iPhone (iPhone 17) | 402 × 874 | 66 px |
-| iPhone SE | 375 × 667 | 44 px (minimum) |
+| Device                     | Viewport (CSS px) | Row height per hour |
+| -------------------------- | ----------------- | ------------------- |
+| Full HD monitor            | 1920 × 1080       | 80 px (maximum)     |
+| Laptop                     | 1366 × 768        | 60 px               |
+| 10" tablet (iPad 10th gen) | 820 × 1180        | 80 px (maximum)     |
+| 7" tablet                  | 600 × 960         | 80 px (maximum)     |
+| Current iPhone (iPhone 17) | 402 × 874         | 66 px               |
+| iPhone SE                  | 375 × 667         | 44 px (minimum)     |
 
 ## Business rules and design decisions
 
 ### Rules from the assignment, as implemented
 
-| # | Rule | How it is applied |
-|---|------|-------------------|
-| 1 | Start and end lie within the working day | 09:00 is a valid start and 18:00 a valid end; both bounds are inclusive. |
-| 2 | `start < end` | Enforced; it also follows from rule 3. |
-| 3 | Minimum duration 30 minutes | Exactly 30 minutes is valid. |
-| 4 | Maximum duration 2 hours | Exactly 2 hours is valid. |
-| 5 | Bookings must not overlap | Touching bounds are allowed: 10:00–11:00 and 11:00–12:00 can both exist. |
-| 6 | No booking in the past | Today: the earliest start is the next time step after the current time. Past dates: nothing can be created. |
-| 7 | An edited booking does not conflict with itself | The booking being edited is left out of the overlap check. |
-| 8 | The server may return a conflict the UI did not expect | The UI shows a message, reloads the bookings and keeps everything the user entered. See [Conflicts](#conflicts). |
+| #   | Rule                                                   | How it is applied                                                                                                |
+| --- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| 1   | Start and end lie within the working day               | 09:00 is a valid start and 18:00 a valid end; both bounds are inclusive.                                         |
+| 2   | `start < end`                                          | Enforced; it also follows from rule 3.                                                                           |
+| 3   | Minimum duration 30 minutes                            | Exactly 30 minutes is valid.                                                                                     |
+| 4   | Maximum duration 2 hours                               | Exactly 2 hours is valid.                                                                                        |
+| 5   | Bookings must not overlap                              | Touching bounds are allowed: 10:00–11:00 and 11:00–12:00 can both exist.                                         |
+| 6   | No booking in the past                                 | Today: the earliest start is the next time step after the current time. Past dates: nothing can be created.      |
+| 7   | An edited booking does not conflict with itself        | The booking being edited is left out of the overlap check.                                                       |
+| 8   | The server may return a conflict the UI did not expect | The UI shows a message, reloads the bookings and keeps everything the user entered. See [Conflicts](#conflicts). |
 
 The mock API checks every rule again on each create and edit: broken rules get `422` with the list of violations, an
 overlap gets `409`, a missing booking `404`, a malformed request `400`. The UI checks the same rules before
