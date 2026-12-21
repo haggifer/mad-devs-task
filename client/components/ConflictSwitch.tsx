@@ -5,12 +5,14 @@ import { useId } from 'react'
 export function ConflictSwitch() {
     const isConflictForced = useDemoStore((state) => state.isConflictForced)
     const setIsConflictForced = useDemoStore((state) => state.setIsConflictForced)
-    const labelId = useId()
+    const switchId = useId()
 
     return (
         <span className="d-inline-flex align-items-center gap-2">
-            <Switch size="small" checked={isConflictForced} onChange={setIsConflictForced} aria-labelledby={labelId} />
-            <span id={labelId}>Имитировать конфликт</span>
+            <Switch id={switchId} size="small" checked={isConflictForced} onChange={setIsConflictForced} />
+            <label htmlFor={switchId} style={{ cursor: 'pointer' }}>
+                Имитировать конфликт
+            </label>
         </span>
     )
 }
