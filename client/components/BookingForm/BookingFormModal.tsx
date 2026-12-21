@@ -1,0 +1,290 @@
+'use client'
+
+import { ApiErrorKind, toApiError, type ApiError } from '@/client/api/api-error'
+import { getSaveErrorMessage, getViolationMessage } from '@/client/components/BookingForm/messages'
+import { END_OPTIONS, shiftEnd, START_OPTIONS } from '@/client/components/BookingForm/time-options'
+import type { BookingFormMode, BookingFormRequest, BookingFormValues } from '@/client/components/BookingForm/types'
+import { ConflictSwitch } from '@/client/components/ConflictSwitch'
+import { useBookingMutations } from '@/client/hooks/useBookingMutations'
+import { isBookingFinished } from '@/shared/booking-rules'
+import { TITLE_MAX_LENGTH } from '@/shared/constants'
+import { createBookingFormSchema, getViolationField } from '@/shared/schemas'
+import { isWeekend } from '@/shared/time'
+import type { Booking, BookingInput, LocalDateTime } from '@/shared/types'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Alert, App, Button, DatePicker, Form, Input, Modal, Popconfirm, Select } from 'antd'
+import dayjs, { type Dayjs } from 'dayjs'
+import { useId, useState } from 'react'
+import { Controller, useForm, type UseFormSetError } from 'react-hook-form'
+
+interface IProps {
+    request: BookingFormRequest
+    now: LocalDateTime
+    bookings: Booking[]
+    onClose: () => void
+}
+
+const DATE_FORMAT = 'YYYY-MM-DD'
+const DISPLAY_DATE_FORMAT = 'dd, D MMMM YYYY'
+const TITLES: Record<BookingFormMode, string> = { create: 'Новая бронь', edit: 'Бронь' }
+
+const applyViolations = (error: ApiError, setError: UseFormSetError<BookingFormValues>) => {
+    for (const violation of error.violations) {
+        setError(getViolationField(violation), { message: violation })
+    }
+}
+
+export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
+    const { notification } = App.useApp()
+    const formId = useId()
+    const [mode, setMode] = useState(request.mode)
+    const [serverError, setServerError] = useState<ApiError | null>(request.error ?? null)
+
+    const { createMutation, updateMutation, deleteMutation } = useBookingMutations()
+
+    const original = mode === 'edit' ? request.original : undefined
+    const isReadOnly = Boolean(original && isBookingFinished(original, now))
+    const isPending = createMutation.isPending || updateMutation.isPending || deleteMutation.isPending
+
+    const { control, handleSubmit, setError, setValue, clearErrors, getValues } = useForm<
+        BookingFormValues,
+        unknown,
+        BookingInput
+    >({
+        resolver: zodResolver(createBookingFormSchema({ now, bookings, original })),
+        defaultValues: request.values,
+    })
+
+    const isDateDisabled = (value: Dayjs) => {
+        const day = value.format(DATE_FORMAT)
+
+        return isWeekend(day) || day < now.date
+    }
+
+    const handleStartChange = (nextStart: string, onChange: (value: string) => void) => {
+        const { start, end } = getValues()
+
+        onChange(nextStart)
+        setValue('end', shiftEnd(start, nextStart, end))
+    }
+
+    const handleApplySuggestion = (suggestedStart: string) => {
+        const { start, end } = getValues()
+
+        setValue('start', suggestedStart)
+        setValue('end', shiftEnd(start, suggestedStart, end))
+        clearErrors()
+        setServerError(null)
+    }
+
+    const handleRecreate = () => {
+        setMode('create')
+        setServerError(null)
+    }
+
+    const handleSaveError = (error: unknown) => {
+        const apiError = toApiError(error)
+
+        applyViolations(apiError, setError)
+        setServerError(apiError)
+    }
+
+    const handleValidSubmit = async (input: BookingInput) => {
+        setServerError(null)
+
+        try {
+            if (original) {
+                await updateMutation.mutateAsync({ id: original.id, input })
+            } else {
+                await createMutation.mutateAsync(input)
+            }
+
+            notification.success({ title: original ? 'Бронь изменена' : 'Бронь создана' })
+            onClose()
+        } catch (error) {
+            handleSaveError(error)
+        }
+    }
+
+    const handleDelete = async () => {
+        if (!original) {
+            return
+        }
+
+        try {
+            await deleteMutation.mutateAsync(original.id)
+            notification.success({ title: 'Бронь удалена' })
+            onClose()
+        } catch (error) {
+            setServerError(toApiError(error))
+        }
+    }
+
+    const renderErrorAction = (error: ApiError) => {
+        if (error.kind === ApiErrorKind.Conflict && error.suggestedStart) {
+            const suggestedStart = error.suggestedStart
+
+            return (
+                <Button size="small" onClick={() => handleApplySuggestion(suggestedStart)}>
+                    Перенести на {suggestedStart}
+                </Button>
+            )
+        }
+
+        if (error.kind === ApiErrorKind.NotFound && mode === 'edit') {
+            return (
+                <Button size="small" onClick={handleRecreate}>
+                    Создать новую с этими данными
+                </Button>
+            )
+        }
+
+        return null
+    }
+
+    const footer = [
+        ...(original && !isReadOnly
+            ? [
+                  <Popconfirm
+                      key="delete"
+                      title="Удалить бронь?"
+                      okText="Удалить"
+                      cancelText="Отмена"
+                      okButtonProps={{ danger: true }}
+                      onConfirm={handleDelete}
+                  >
+                      <Button danger disabled={isPending} loading={deleteMutation.isPending}>
+                          Удалить
+                      </Button>
+                  </Popconfirm>,
+              ]
+            : []),
+        <Button key="cancel" onClick={onClose}>
+            {isReadOnly ? 'Закрыть' : 'Отмена'}
+        </Button>,
+        ...(isReadOnly
+            ? []
+            : [
+                  <Button
+                      key="submit"
+                      type="primary"
+                      htmlType="submit"
+                      form={formId}
+                      disabled={isPending}
+                      loading={createMutation.isPending || updateMutation.isPending}
+                  >
+                      Сохранить
+                  </Button>,
+              ]),
+    ]
+
+    return (
+        <Modal open title={isReadOnly ? 'Завершённая бронь' : TITLES[mode]} footer={footer} onCancel={onClose}>
+            <Form layout="vertical" component={false} disabled={isReadOnly}>
+                <form id={formId} noValidate onSubmit={handleSubmit(handleValidSubmit)}>
+                    {serverError ? (
+                        <Alert
+                            className="mb-3"
+                            type="error"
+                            role="alert"
+                            title={getSaveErrorMessage(serverError)}
+                            action={renderErrorAction(serverError)}
+                        />
+                    ) : null}
+                    <Controller
+                        control={control}
+                        name="date"
+                        render={({ field, fieldState }) => (
+                            <Form.Item
+                                label="Дата"
+                                htmlFor={`${formId}-date`}
+                                validateStatus={fieldState.error ? 'error' : undefined}
+                                help={fieldState.error ? getViolationMessage(fieldState.error.message ?? '') : null}
+                            >
+                                <DatePicker
+                                    id={`${formId}-date`}
+                                    className="w-100"
+                                    allowClear={false}
+                                    format={DISPLAY_DATE_FORMAT}
+                                    disabledDate={isDateDisabled}
+                                    value={field.value ? dayjs(field.value) : null}
+                                    onChange={(value) => field.onChange(value ? value.format(DATE_FORMAT) : '')}
+                                    onBlur={field.onBlur}
+                                />
+                            </Form.Item>
+                        )}
+                    />
+                    <div className="d-flex gap-3">
+                        <Controller
+                            control={control}
+                            name="start"
+                            render={({ field, fieldState }) => (
+                                <Form.Item
+                                    className="flex-grow-1"
+                                    label="Начало"
+                                    htmlFor={`${formId}-start`}
+                                    validateStatus={fieldState.error ? 'error' : undefined}
+                                    help={fieldState.error ? getViolationMessage(fieldState.error.message ?? '') : null}
+                                >
+                                    <Select
+                                        id={`${formId}-start`}
+                                        showSearch={false}
+                                        options={START_OPTIONS}
+                                        value={field.value}
+                                        onChange={(value: string) => handleStartChange(value, field.onChange)}
+                                        onBlur={field.onBlur}
+                                    />
+                                </Form.Item>
+                            )}
+                        />
+                        <Controller
+                            control={control}
+                            name="end"
+                            render={({ field, fieldState }) => (
+                                <Form.Item
+                                    className="flex-grow-1"
+                                    label="Окончание"
+                                    htmlFor={`${formId}-end`}
+                                    validateStatus={fieldState.error ? 'error' : undefined}
+                                    help={fieldState.error ? getViolationMessage(fieldState.error.message ?? '') : null}
+                                >
+                                    <Select
+                                        id={`${formId}-end`}
+                                        showSearch={false}
+                                        options={END_OPTIONS}
+                                        value={field.value}
+                                        onChange={field.onChange}
+                                        onBlur={field.onBlur}
+                                    />
+                                </Form.Item>
+                            )}
+                        />
+                    </div>
+                    <Controller
+                        control={control}
+                        name="title"
+                        render={({ field, fieldState }) => (
+                            <Form.Item
+                                label="Название"
+                                htmlFor={`${formId}-title`}
+                                validateStatus={fieldState.error ? 'error' : undefined}
+                                help={fieldState.error ? 'Не длиннее 100 символов' : null}
+                            >
+                                <Input
+                                    id={`${formId}-title`}
+                                    placeholder="Без названия"
+                                    maxLength={TITLE_MAX_LENGTH}
+                                    showCount
+                                    value={field.value ?? ''}
+                                    onChange={field.onChange}
+                                    onBlur={field.onBlur}
+                                />
+                            </Form.Item>
+                        )}
+                    />
+                </form>
+            </Form>
+            {isReadOnly ? null : <ConflictSwitch />}
+        </Modal>
+    )
+}
