@@ -258,7 +258,7 @@ export function BookingFormModal({ request, now, onClose }: IProps) {
             onCancel={onClose}
         >
             <Form layout="vertical" component={false}>
-                <form id={formId} noValidate onSubmit={handleSubmit(handleValidSubmit)}>
+                <form id={formId} className={styles.form} noValidate onSubmit={handleSubmit(handleValidSubmit)}>
                     {serverError ? (
                         <Alert
                             className="mb-3"

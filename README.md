@@ -122,7 +122,8 @@ Sizes come from the font size and the layout, not from the screen. A cell never 
   A `ResizeObserver` on the grid's container recomputes it.
 - **On screens 992px wide and narrower** «Новая бронь» becomes a round floating button in the bottom-right corner.
 - **On screens 576px wide and narrower** the month buttons, the date picker and the today button share the full width,
-  and the demo switch is left to the booking form.
+  and the demo switch is left to the booking form. The form's inputs grow to 48px for touch, with larger time
+  stepper arrows and less space between the fields.
 - Where the screen is shorter than nine minimum rows (a phone held sideways), the minimum wins and the page scrolls
   vertically.
 
