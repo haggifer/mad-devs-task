@@ -29,21 +29,22 @@ export function BookingToolbar({ selectedDate, today, isEmpty, onDateChange, onM
                 <Button icon={<RightOutlined />} aria-label="Следующий месяц" onClick={() => onMonthChange(1)} />
                 <Button onClick={() => onDateChange(today)}>Сегодня</Button>
             </div>
-            <Typography.Title level={4} className="m-0">
+            <Typography.Title level={4} className="m-0 d-none d-sm-block">
                 {formatMonth(selectedDate)}
             </Typography.Title>
             <DatePicker
+                style={{ width: '8.5rem' }}
                 aria-label="Перейти к дате"
                 allowClear={false}
                 format="D MMM YYYY"
                 value={dayjs(selectedDate)}
                 onChange={(value) => value && onDateChange(value.format(DATE_FORMAT))}
             />
-            {isEmpty ? <Typography.Text type="secondary">В этом месяце бронирований нет</Typography.Text> : null}
-            <div className="d-flex flex-wrap align-items-center gap-2 ms-auto">
-                <ConflictSwitch />
-                <Button type="primary" icon={<PlusOutlined />} onClick={onCreate}>
-                    Новая бронь
+            <div className="d-flex align-items-center gap-2 ms-auto">
+                {isEmpty ? <Typography.Text type="secondary">Нет бронирований</Typography.Text> : null}
+                <ConflictSwitch isCompact />
+                <Button type="primary" icon={<PlusOutlined />} aria-label="Новая бронь" onClick={onCreate}>
+                    <span className="d-none d-sm-inline">Новая бронь</span>
                 </Button>
             </div>
         </div>
