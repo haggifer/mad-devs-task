@@ -1,7 +1,7 @@
 import { generateSampleBookings } from '@/mock-server/seed'
 import { getRuleViolations } from '@/shared/booking-rules'
 import { WORKDAY_END_MINUTES, WORKDAY_START_MINUTES } from '@/shared/constants'
-import { addDays, isWeekend, toMinutes } from '@/shared/time'
+import { addDays, getWeekStart, isWeekend, toMinutes } from '@/shared/time'
 import { describe, expect, it } from 'vitest'
 
 const TODAY = '2026-12-21'
@@ -61,6 +61,27 @@ describe('generateSampleBookings', () => {
                 expect(getRuleViolations(booking, { now: LONG_AGO, bookings: others })).toEqual([])
             }
         }
+    })
+
+    it.each([1, 2, 3, 42])('has one or two 2-hour bookings a week, the rest mostly short (seed %i)', (seed) => {
+        const bookings = generateSampleBookings(TODAY, createSeededRandom(seed))
+        const getLength = (booking: (typeof bookings)[number]) => toMinutes(booking.end) - toMinutes(booking.start)
+        const long = bookings.filter((booking) => getLength(booking) === 120)
+        const short = bookings.filter((booking) => getLength(booking) !== 120)
+        const longPerWeek = Map.groupBy(long, (booking) => getWeekStart(booking.date))
+        const weeks = new Set(
+            Array.from({ length: 22 }, (_, i) => addDays(TODAY, i - 7))
+                .filter((date) => !isWeekend(date))
+                .map(getWeekStart),
+        )
+
+        for (const week of weeks) {
+            expect(longPerWeek.get(week)?.length ?? 0).toBeGreaterThanOrEqual(1)
+            expect(longPerWeek.get(week)?.length ?? 0).toBeLessThanOrEqual(2)
+        }
+
+        expect(short.every((booking) => getLength(booking) <= 90)).toBe(true)
+        expect(short.filter((booking) => getLength(booking) <= 60).length).toBeGreaterThan(short.length / 2)
     })
 
     it('uses different lengths and unique ids', () => {
