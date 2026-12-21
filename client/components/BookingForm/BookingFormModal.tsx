@@ -2,17 +2,23 @@
 
 import { ApiErrorKind, toApiError, type ApiError } from '@/client/api/api-error'
 import { getSaveErrorMessage, getViolationMessage } from '@/client/components/BookingForm/messages'
-import { END_OPTIONS, shiftEnd, START_OPTIONS } from '@/client/components/BookingForm/time-options'
+import {
+    END_DISABLED_TIME,
+    fromPickerValue,
+    shiftEnd,
+    START_DISABLED_TIME,
+    toPickerValue,
+} from '@/client/components/BookingForm/time-options'
 import type { BookingFormMode, BookingFormRequest, BookingFormValues } from '@/client/components/BookingForm/types'
 import { ConflictSwitch } from '@/client/components/ConflictSwitch'
 import { useBookingMutations } from '@/client/hooks/useBookingMutations'
 import { isBookingFinished } from '@/shared/booking-rules'
-import { TITLE_MAX_LENGTH } from '@/shared/constants'
+import { TIME_STEP_MINUTES, TITLE_MAX_LENGTH } from '@/shared/constants'
 import { createBookingFormSchema, getViolationField } from '@/shared/schemas'
 import { isWeekend } from '@/shared/time'
 import type { Booking, BookingInput, LocalDateTime } from '@/shared/types'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Alert, App, Button, DatePicker, Form, Input, Modal, Popconfirm, Select } from 'antd'
+import { Alert, App, Button, DatePicker, Form, Input, Modal, Popconfirm, TimePicker } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import { useId, useState } from 'react'
 import { Controller, useForm, type UseFormSetError } from 'react-hook-form'
@@ -27,6 +33,15 @@ interface IProps {
 const DATE_FORMAT = 'YYYY-MM-DD'
 const DISPLAY_DATE_FORMAT = 'dd, D MMMM YYYY'
 const TITLES: Record<BookingFormMode, string> = { create: 'Новая бронь', edit: 'Бронь' }
+const TIME_PICKER_PROPS = {
+    className: 'w-100',
+    format: 'HH:mm',
+    minuteStep: TIME_STEP_MINUTES,
+    hideDisabledOptions: true,
+    showNow: false,
+    needConfirm: false,
+    allowClear: false,
+} as const
 
 const applyViolations = (error: ApiError, setError: UseFormSetError<BookingFormValues>) => {
     for (const violation of error.violations) {
@@ -226,12 +241,12 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
                                     validateStatus={fieldState.error ? 'error' : undefined}
                                     help={fieldState.error ? getViolationMessage(fieldState.error.message ?? '') : null}
                                 >
-                                    <Select
+                                    <TimePicker
+                                        {...TIME_PICKER_PROPS}
                                         id={`${formId}-start`}
-                                        showSearch={false}
-                                        options={START_OPTIONS}
-                                        value={field.value}
-                                        onChange={(value: string) => handleStartChange(value, field.onChange)}
+                                        disabledTime={START_DISABLED_TIME}
+                                        value={toPickerValue(field.value)}
+                                        onChange={(value) => handleStartChange(fromPickerValue(value), field.onChange)}
                                         onBlur={field.onBlur}
                                     />
                                 </Form.Item>
@@ -248,12 +263,12 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
                                     validateStatus={fieldState.error ? 'error' : undefined}
                                     help={fieldState.error ? getViolationMessage(fieldState.error.message ?? '') : null}
                                 >
-                                    <Select
+                                    <TimePicker
+                                        {...TIME_PICKER_PROPS}
                                         id={`${formId}-end`}
-                                        showSearch={false}
-                                        options={END_OPTIONS}
-                                        value={field.value}
-                                        onChange={field.onChange}
+                                        disabledTime={END_DISABLED_TIME}
+                                        value={toPickerValue(field.value)}
+                                        onChange={(value) => field.onChange(fromPickerValue(value))}
                                         onBlur={field.onBlur}
                                     />
                                 </Form.Item>

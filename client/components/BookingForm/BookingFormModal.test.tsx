@@ -62,8 +62,8 @@ describe('BookingFormModal', () => {
         await user.click(within(alert).getByRole('button', { name: 'Перенести на 11:00' }))
 
         expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-        expect(screen.getByTitle('11:00')).toBeInTheDocument()
-        expect(screen.getByTitle('12:00')).toBeInTheDocument()
+        expect(screen.getByLabelText('Начало')).toHaveValue('11:00')
+        expect(screen.getByLabelText('Окончание')).toHaveValue('12:00')
         expect(onClose).not.toHaveBeenCalled()
     })
 
