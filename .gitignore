@@ -36,6 +36,10 @@ yarn-error.log*
 # vercel
 .vercel
 
+# personal agent files
+/.claude/
+CLAUDE.local.md
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
