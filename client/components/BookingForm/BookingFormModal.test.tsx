@@ -1,0 +1,114 @@
+import { BookingFormModal } from '@/client/components/BookingForm/BookingFormModal'
+import type { BookingFormRequest } from '@/client/components/BookingForm/types'
+import { useDemoStore } from '@/client/contexts/stores/demoStore'
+import type { Booking, LocalDateTime } from '@/shared/types'
+import { setupMockApi } from '@/test/mock-api'
+import { renderWithProviders } from '@/test/render'
+import { screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+const NOW: LocalDateTime = { date: '2026-12-21', minutes: 600 }
+const EXISTING: Booking = { id: 'tue', date: '2026-12-22', start: '10:00', end: '11:00', title: 'Sync' }
+
+setupMockApi({ seed: [EXISTING], now: NOW })
+
+const renderForm = (request: Omit<BookingFormRequest, 'key'>, bookings: Booking[] = []) => {
+    const onClose = vi.fn()
+    const result = renderWithProviders(
+        <BookingFormModal request={{ ...request, key: 1 }} now={NOW} bookings={bookings} onClose={onClose} />,
+    )
+
+    return { ...result, onClose }
+}
+
+afterEach(() => useDemoStore.setState({ isConflictForced: false }))
+
+describe('BookingFormModal', () => {
+    it('saves a new booking and closes', async () => {
+        const { user, onClose } = renderForm({
+            mode: 'create',
+            values: { date: '2026-12-22', start: '12:00', end: '13:00', title: '' },
+        })
+
+        await user.click(screen.getByRole('button', { name: 'Сохранить' }))
+
+        await vi.waitFor(() => expect(onClose).toHaveBeenCalled())
+    })
+
+    it('shows a rule violation next to its field without sending the form', async () => {
+        const { user, onClose } = renderForm({
+            mode: 'create',
+            values: { date: '2026-12-22', start: '12:00', end: '12:15', title: '' },
+        })
+
+        await user.click(screen.getByRole('button', { name: 'Сохранить' }))
+
+        expect(await screen.findByText('Бронь не может быть короче 30 минут')).toBeInTheDocument()
+        expect(onClose).not.toHaveBeenCalled()
+    })
+
+    it('keeps the entered values on a server conflict and applies the suggested start', async () => {
+        const { user, onClose } = renderForm({
+            mode: 'create',
+            values: { date: '2026-12-22', start: '10:30', end: '11:30', title: 'Planning' },
+        })
+
+        await user.click(screen.getByRole('button', { name: 'Сохранить' }))
+        const alert = await screen.findByRole('alert')
+
+        expect(alert).toHaveTextContent('Ближайшее свободное начало — 11:00')
+        expect(screen.getByLabelText('Название')).toHaveValue('Planning')
+
+        await user.click(within(alert).getByRole('button', { name: 'Перенести на 11:00' }))
+
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+        expect(screen.getByTitle('11:00')).toBeInTheDocument()
+        expect(screen.getByTitle('12:00')).toBeInTheDocument()
+        expect(onClose).not.toHaveBeenCalled()
+    })
+
+    it('rejects the save while the conflict is forced and saves once it is off', async () => {
+        useDemoStore.setState({ isConflictForced: true })
+        const { user, onClose } = renderForm({
+            mode: 'create',
+            values: { date: '2026-12-22', start: '12:00', end: '13:00', title: '' },
+        })
+
+        await user.click(screen.getByRole('button', { name: 'Сохранить' }))
+        expect(await screen.findByRole('alert')).toHaveTextContent('Это время уже занято')
+
+        await user.click(screen.getByRole('switch'))
+        await user.click(screen.getByRole('button', { name: 'Сохранить' }))
+
+        await vi.waitFor(() => expect(onClose).toHaveBeenCalled())
+    })
+
+    it('offers to recreate a booking that was deleted meanwhile', async () => {
+        const deleted: Booking = { id: 'gone', date: '2026-12-23', start: '09:00', end: '10:00' }
+        const { user, onClose } = renderForm({
+            mode: 'edit',
+            values: { date: '2026-12-23', start: '09:00', end: '10:00', title: 'Gone' },
+            original: deleted,
+        })
+
+        await user.click(screen.getByRole('button', { name: 'Сохранить' }))
+        const alert = await screen.findByRole('alert')
+
+        expect(alert).toHaveTextContent('Эту бронь уже удалили')
+
+        await user.click(within(alert).getByRole('button', { name: 'Создать новую с этими данными' }))
+        await user.click(screen.getByRole('button', { name: 'Сохранить' }))
+
+        await vi.waitFor(() => expect(onClose).toHaveBeenCalled())
+    })
+
+    it('opens a finished booking read-only', () => {
+        const finished: Booking = { id: 'old', date: '2026-12-18', start: '09:00', end: '10:00' }
+
+        renderForm({ mode: 'edit', values: { ...finished, title: '' }, original: finished })
+
+        expect(screen.getByText('Завершённая бронь')).toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: 'Сохранить' })).not.toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: 'Удалить' })).not.toBeInTheDocument()
+    })
+})
