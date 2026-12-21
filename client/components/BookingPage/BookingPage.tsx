@@ -144,6 +144,7 @@ const BookingScreen = ({ now }: IProps) => {
                 onBookingClick={handleBookingClick}
                 onBookingDrop={(booking, times) => void handleBookingDrop(booking, times)}
                 canDrop={canDrop}
+                canCreateAt={(date, start) => isSlotBookable(date, start, now)}
             />
             {formRequest ? (
                 <BookingFormModal

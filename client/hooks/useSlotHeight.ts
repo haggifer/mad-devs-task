@@ -14,9 +14,13 @@ const getFreeHeight = (container: HTMLElement) => {
     const main = container.querySelector<HTMLElement>('.ec-main')
     const header = container.querySelector<HTMLElement>('.ec-header')
 
+    const body = container.querySelector<HTMLElement>('.ec-body')
     const scrollbarHeight = main ? main.offsetHeight - main.clientHeight : 0
+    const bodyPadding = body
+        ? Number.parseFloat(getComputedStyle(body).paddingTop) + Number.parseFloat(getComputedStyle(body).paddingBottom)
+        : 0
 
-    return container.clientHeight - (header?.offsetHeight ?? 0) - scrollbarHeight
+    return container.clientHeight - (header?.offsetHeight ?? 0) - scrollbarHeight - bodyPadding
 }
 
 const computeSlotHeight = (container: HTMLElement, { slotCount, minRem, maxRem }: SlotHeightLimits) => {

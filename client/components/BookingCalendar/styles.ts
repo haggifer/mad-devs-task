@@ -1,7 +1,13 @@
+import { WORKDAY_END_MINUTES } from '@/shared/constants'
+import { toTime } from '@/shared/time'
 import { createStyles } from 'antd-style'
+
+const GRID_PADDING = '0.75rem'
+const WORKDAY_END = toTime(WORKDAY_END_MINUTES)
 
 export const useStyles = createStyles(({ token, css }) => ({
     container: css`
+        position: relative;
         flex: 1 1 0;
         min-height: 0;
         container-type: size;
@@ -21,6 +27,29 @@ export const useStyles = createStyles(({ token, css }) => ({
 
         .ec-toolbar {
             display: none;
+        }
+
+        .ec-body {
+            padding-block: ${GRID_PADDING};
+        }
+
+        .ec-body .ec-sidebar {
+            position: sticky;
+            overflow: visible;
+
+            .ec-slot.ec-hidden {
+                visibility: visible;
+            }
+
+            &::after {
+                content: '${WORKDAY_END}';
+                position: absolute;
+                inset-block-end: 0;
+                inset-inline-end: 0;
+                padding-inline-end: inherit;
+                transform: translateY(50%);
+                white-space: nowrap;
+            }
         }
 
         .ec-mon {
@@ -70,14 +99,23 @@ export const useStyles = createStyles(({ token, css }) => ({
         line-height: 1.2;
     `,
     eventTime: css`
-        font-size: ${token.fontSizeSM}px;
+        font-size: 11px;
     `,
     eventTitle: css`
         font-size: ${token.fontSize}px;
-        font-weight: 600;
+        font-weight: 500;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+    `,
+    hoverLine: css`
+        position: absolute;
+        z-index: 2;
+        height: 2px;
+        margin-top: -1px;
+        border-radius: 1px;
+        background: ${token.colorTextQuaternary};
+        pointer-events: none;
     `,
     untitled: css`
         font-weight: 400;

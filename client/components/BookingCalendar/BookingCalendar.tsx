@@ -9,6 +9,7 @@ import {
 } from '@/client/components/BookingCalendar/calendar-events'
 import { useStyles } from '@/client/components/BookingCalendar/styles'
 import { useSlotHeight } from '@/client/hooks/useSlotHeight'
+import { useSlotHoverLine } from '@/client/hooks/useSlotHoverLine'
 import { TIME_STEP_MINUTES, WORKDAY_END_MINUTES, WORKDAY_START_MINUTES } from '@/shared/constants'
 import { listDates, toDateString, toTime } from '@/shared/time'
 import type { Booking, BookingInput, DateRange, LocalDateTime } from '@/shared/types'
@@ -30,6 +31,7 @@ interface IProps {
     onBookingClick: (booking: Booking) => void
     onBookingDrop: (booking: Booking, times: BookingTimes) => void
     canDrop: (booking: Booking, times: BookingTimes) => boolean
+    canCreateAt: (date: string, start: string) => boolean
 }
 
 const PLUGINS = [TimeGrid, Interaction]
@@ -76,11 +78,20 @@ export function BookingCalendar({
     onBookingClick,
     onBookingDrop,
     canDrop,
+    canCreateAt,
 }: IProps) {
     const { styles, cx } = useStyles()
     const containerRef = useRef<HTMLDivElement>(null)
+    const calendarRef = useRef<Calendar>(null)
 
     const slotHeight = useSlotHeight(containerRef, SLOT_LIMITS)
+    const { hoverLine, handlePointerMove, clearHoverLine } = useSlotHoverLine({
+        containerRef,
+        calendarRef,
+        slotHeight,
+        slotMinutes: SLOT_MINUTES,
+        canCreateAt: (date) => canCreateAt(toDateString(date), toClockTime(date)),
+    })
 
     const dates = listDates(range)
     const events = getCalendarEvents({ range, bookings, now, isLoading, savingIds })
@@ -152,8 +163,16 @@ export function BookingCalendar({
     }, [range.from, range.to, scrollDate])
 
     return (
-        <div ref={containerRef} className={styles.container}>
+        <div
+            ref={containerRef}
+            className={styles.container}
+            onPointerMove={handlePointerMove}
+            onPointerLeave={clearHoverLine}
+            onPointerDown={clearHoverLine}
+            onScrollCapture={clearHoverLine}
+        >
             <EventCalendar
+                ref={calendarRef}
                 plugins={PLUGINS}
                 view="timeGridWeek"
                 date={range.from}
@@ -187,6 +206,13 @@ export function BookingCalendar({
                 dragConstraint={handleDragConstraint}
                 eventDrop={handleEventDrop}
             />
+            {hoverLine ? (
+                <div
+                    className={styles.hoverLine}
+                    style={{ top: hoverLine.top, left: hoverLine.left, width: hoverLine.width }}
+                    aria-hidden
+                />
+            ) : null}
         </div>
     )
 }
