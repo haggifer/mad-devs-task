@@ -108,11 +108,11 @@ public/         mockServiceWorker.js
 
 Sizes come from the font size and the layout, not from the screen. A cell never shrinks below its minimum.
 
-|                  | Minimum                                                          | Maximum | Between the two                                                      |
-| ---------------- | ---------------------------------------------------------------- | ------- | -------------------------------------------------------------------- |
-| Calendar height  | Nine minimum hour rows                                           | 840px   | The free height of the page; on a Full HD screen it reaches 840px    |
-| Hour row height  | 2.75rem: a 30-minute booking still fits one line of text         | None    | The calendar's height, less its header, divided by nine              |
-| Day column width | 6rem: fits the day header and a time range such as «10:00–11:30» | 12rem   | The free width divided by seven, so a whole week shows where it fits |
+|                  | Minimum                                                      | Maximum | Between the two                                                      |
+| ---------------- | ------------------------------------------------------------ | ------- | -------------------------------------------------------------------- |
+| Calendar height  | Nine minimum hour rows                                       | 840px   | The free height of the page; on a Full HD screen it reaches 840px    |
+| Hour row height  | 2.75rem: a 30-minute booking still fits one line of text     | None    | The calendar's height, less its header, divided by nine              |
+| Day column width | 140px: room for the time range and a short title on one line | 12rem   | The free width divided by seven, so a whole week shows where it fits |
 
 - **Column width** is a CSS `clamp()` passed to EventCalendar's `columnWidth`.
 - **Row height** is measured in JavaScript (`client/hooks/useSlotHeight.ts`), the one visual job not done in CSS:

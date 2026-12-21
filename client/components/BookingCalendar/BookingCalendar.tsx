@@ -47,7 +47,7 @@ const SLOT_DURATION = toTime(SLOT_MINUTES)
 const SNAP_DURATION = toTime(TIME_STEP_MINUTES)
 const TIME_FORMAT: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit', hour12: false }
 const DAY_HEADER_FORMAT: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short' }
-const COLUMN_WIDTH = 'clamp(6rem, calc((100cqw - 3.5rem) / 7), 12rem)'
+const COLUMN_WIDTH = 'clamp(140px, calc((100cqw - 3.5rem) / 7), 12rem)'
 const HEADER_TOOLBAR = { start: '', center: '', end: '' }
 
 const scrollToDate = (container: HTMLElement, dates: string[], date: string) => {
