@@ -1,5 +1,5 @@
 import type { BookingRepository } from '@/mock-server/repository'
-import { getAvailableStarts, getRuleViolations, isBookingFinished } from '@/shared/booking-rules'
+import { getAvailableStarts, getRuleViolations, isBookingFinished, isFormatValid } from '@/shared/booking-rules'
 import { FORCE_CONFLICT_HEADER, SUGGESTION_SEARCH_DAYS } from '@/shared/constants'
 import { parseBookingInput, parseBookingPatch } from '@/shared/schemas'
 import { addDays, isDateString, toMinutes } from '@/shared/time'
@@ -144,7 +144,7 @@ export const createBookingHandlers = ({ repository, getNow, random, latencyMs }:
             const body = await readJson(request)
             const input = parseBookingInput(body)
 
-            if (!input) {
+            if (!input || !isFormatValid(input)) {
                 return respondBadRequest('The booking is malformed')
             }
 
@@ -169,6 +169,10 @@ export const createBookingHandlers = ({ repository, getNow, random, latencyMs }:
 
             const { id, ...current } = original
             const input = { ...current, ...patch }
+
+            if (!isFormatValid(input)) {
+                return respondBadRequest('The booking is malformed')
+            }
             const isConflictForced = request.headers.has(FORCE_CONFLICT_HEADER)
             const error = getSaveError({ input, original, isConflictForced })
 

@@ -104,8 +104,12 @@ describe('POST /api/bookings', () => {
         })
     })
 
-    it('answers a malformed body with 400', async () => {
-        const response = await send('POST', '/bookings', { date: '2026-12-22' })
+    it.each([
+        ['a missing field', { date: '2026-12-22' }],
+        ['an impossible date', { date: '2026-13-01', start: '10:00', end: '11:00' }],
+        ['an impossible time', { date: '2026-12-22', start: '25:00', end: '26:00' }],
+    ])('answers a body with %s with 400', async (_, body) => {
+        const response = await send('POST', '/bookings', body)
 
         expect(response.status).toBe(400)
     })
@@ -143,6 +147,12 @@ describe('PATCH /api/bookings/:id', () => {
         const response = await send('PATCH', '/bookings/tue', { title: '  ' })
 
         expect(await response.json()).toEqual({ id: 'tue', date: '2026-12-22', start: '10:00', end: '11:00' })
+    })
+
+    it('answers a malformed time in an edit with 400', async () => {
+        const response = await send('PATCH', '/bookings/tue', { start: '9:00' })
+
+        expect(response.status).toBe(400)
     })
 
     it('answers an overlap with another booking with 409', async () => {

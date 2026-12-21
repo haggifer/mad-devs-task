@@ -22,7 +22,7 @@ interface AvailabilityContext {
 
 type TimeSpan = Pick<Booking, 'date' | 'start' | 'end'>
 
-const isFormatValid = (input: BookingInput) =>
+export const isFormatValid = (input: BookingInput) =>
     isDateString(input.date) && isTimeString(input.start) && isTimeString(input.end)
 
 const isOnStep = (time: string) => toMinutes(time) % TIME_STEP_MINUTES === 0
