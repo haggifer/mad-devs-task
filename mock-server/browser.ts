@@ -6,13 +6,16 @@ import { setupWorker } from 'msw/browser'
 
 const LATENCY_MS = 400
 
-export const startMockApi = async () => {
+let started: Promise<void> | null = null
+
+const createWorker = () => {
     const repository = createBookingRepository({
         storage: localStorage,
         createSeed: () => generateSampleBookings(toDateString(new Date())),
         createId: () => crypto.randomUUID(),
     })
-    const worker = setupWorker(
+
+    return setupWorker(
         ...createBookingHandlers({
             repository,
             getNow: () => toLocalDateTime(new Date()),
@@ -20,6 +23,12 @@ export const startMockApi = async () => {
             latencyMs: LATENCY_MS,
         }),
     )
+}
 
-    await worker.start({ onUnhandledFrame: 'bypass', quiet: true })
+export const startMockApi = () => {
+    started ??= createWorker()
+        .start({ onUnhandledFrame: 'bypass', quiet: true })
+        .then(() => undefined)
+
+    return started
 }
