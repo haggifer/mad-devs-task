@@ -5,6 +5,8 @@ edit, move and delete them.
 
 **Demo:** https://mad-devs-task.vercel.app
 
+**Русская версия:** [README.ru.md](README.ru.md)
+
 ## How to run
 
 Requirements: Node.js 22.12 or later, with npm.
