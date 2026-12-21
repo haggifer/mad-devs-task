@@ -1,6 +1,7 @@
 import {
     CalendarEventKind,
     getCalendarEvents,
+    getTitleRows,
     toBookingTimes,
     toCalendarDate,
 } from '@/client/components/BookingCalendar/calendar-events'
@@ -51,6 +52,19 @@ describe('getCalendarEvents', () => {
             ['saving', false, 'Sync'],
             ['free', true, 'Без названия'],
         ])
+    })
+})
+
+describe('getTitleRows', () => {
+    it('fits as many title lines as the booking height leaves after the time line', () => {
+        expect(getTitleRows(120, 40)).toBe(8)
+        expect(getTitleRows(60, 40)).toBe(3)
+        expect(getTitleRows(45, 22)).toBe(1)
+    })
+
+    it('gives short bookings the whole height, at least one line', () => {
+        expect(getTitleRows(30, 22)).toBe(1)
+        expect(getTitleRows(30, 40)).toBe(2)
     })
 })
 

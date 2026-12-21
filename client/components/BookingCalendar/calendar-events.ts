@@ -19,6 +19,25 @@ interface CalendarEventsInput {
 }
 
 export const UNTITLED_BOOKING = 'Без названия'
+export const SHORT_BOOKING_MINUTES = 30
+export const BOOKING_TEXT = {
+    titleSize: 14,
+    timeSize: 11,
+    lineHeight: 1.2,
+    gap: 2,
+    padding: 4,
+    slotMinutes: 30,
+}
+
+const TITLE_LINE_HEIGHT = BOOKING_TEXT.titleSize * BOOKING_TEXT.lineHeight
+const TIME_BLOCK_HEIGHT = BOOKING_TEXT.timeSize * BOOKING_TEXT.lineHeight + BOOKING_TEXT.gap
+
+export const getTitleRows = (durationMinutes: number, slotHeight: number) => {
+    const height = (durationMinutes / BOOKING_TEXT.slotMinutes) * slotHeight - BOOKING_TEXT.padding
+    const timeHeight = durationMinutes <= SHORT_BOOKING_MINUTES ? 0 : TIME_BLOCK_HEIGHT
+
+    return Math.max(1, Math.floor((height - timeHeight) / TITLE_LINE_HEIGHT))
+}
 
 const WORKDAY_START = toTime(WORKDAY_START_MINUTES)
 const WORKDAY_END = toTime(WORKDAY_END_MINUTES)

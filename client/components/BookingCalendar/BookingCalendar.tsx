@@ -4,6 +4,8 @@ import {
     CalendarEventKind,
     getCalendarEvents,
     getEventBooking,
+    getTitleRows,
+    SHORT_BOOKING_MINUTES,
     toBookingTimes,
     toClockTime,
 } from '@/client/components/BookingCalendar/calendar-events'
@@ -15,7 +17,7 @@ import { listDates, toDateString, toTime } from '@/shared/time'
 import type { Booking, BookingInput, DateRange, LocalDateTime } from '@/shared/types'
 import { EventCalendar, Interaction, TimeGrid, type Calendar } from '@event-calendar/react'
 import '@event-calendar/react/index.css'
-import { Spin } from 'antd'
+import { Spin, Typography } from 'antd'
 import { useEffect, useRef } from 'react'
 
 type BookingTimes = Omit<BookingInput, 'title'>
@@ -49,10 +51,6 @@ const TIME_FORMAT: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-di
 const DAY_HEADER_FORMAT: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short' }
 const COLUMN_WIDTH = 'clamp(6rem, calc((100cqw - 3.5rem) / 7), 12rem)'
 const HEADER_TOOLBAR = { start: '', center: '', end: '' }
-
-const SHORT_EVENT_MS = 30 * 60_000
-
-const isShortEvent = (event: Calendar.Event) => event.end.getTime() - event.start.getTime() <= SHORT_EVENT_MS
 
 const scrollToDate = (container: HTMLElement, dates: string[], date: string) => {
     const main = container.querySelector<HTMLElement>('.ec-main')
@@ -131,11 +129,20 @@ export function BookingCalendar({
             return null
         }
 
+        const durationMinutes = (event.end.getTime() - event.start.getTime()) / 60_000
         const title = (
-            <span className={cx(styles.eventTitle, !booking.title && styles.untitled)}>{String(event.title)}</span>
+            <Typography.Paragraph
+                className={cx(styles.eventTitle, !booking.title && styles.untitled)}
+                ellipsis={{
+                    rows: getTitleRows(durationMinutes, slotHeight),
+                    tooltip: { title: String(event.title), placement: 'bottom' },
+                }}
+            >
+                {String(event.title)}
+            </Typography.Paragraph>
         )
 
-        if (isShortEvent(event)) {
+        if (durationMinutes <= SHORT_BOOKING_MINUTES) {
             return (
                 <div className={styles.eventBody}>
                     <span className="visually-hidden">{timeText}</span>

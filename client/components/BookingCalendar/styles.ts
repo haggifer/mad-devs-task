@@ -1,3 +1,4 @@
+import { BOOKING_TEXT } from '@/client/components/BookingCalendar/calendar-events'
 import { WORKDAY_END_MINUTES } from '@/shared/constants'
 import { toTime } from '@/shared/time'
 import { createStyles } from 'antd-style'
@@ -93,20 +94,25 @@ export const useStyles = createStyles(({ token, css }) => ({
     eventBody: css`
         display: flex;
         flex-direction: column;
-        gap: 0.125rem;
+        gap: ${BOOKING_TEXT.gap}px;
         min-width: 0;
         overflow: hidden;
-        line-height: 1.2;
+        line-height: ${BOOKING_TEXT.lineHeight};
     `,
     eventTime: css`
-        font-size: 11px;
+        font-size: ${BOOKING_TEXT.timeSize}px;
     `,
     eventTitle: css`
-        font-size: ${token.fontSize}px;
-        font-weight: 500;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        &.ant-typography {
+            flex-shrink: 0;
+            margin: 0;
+            color: inherit;
+            font-size: ${BOOKING_TEXT.titleSize}px;
+            font-weight: 500;
+            line-height: ${BOOKING_TEXT.lineHeight};
+            overflow-wrap: anywhere;
+            hyphens: auto;
+        }
     `,
     hoverLine: css`
         position: absolute;
@@ -118,7 +124,10 @@ export const useStyles = createStyles(({ token, css }) => ({
         pointer-events: none;
     `,
     untitled: css`
-        font-weight: 400;
+        &&.ant-typography {
+            font-weight: 400;
+        }
+
         font-style: italic;
         opacity: 0.85;
     `,
