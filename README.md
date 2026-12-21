@@ -94,7 +94,8 @@ public/         mockServiceWorker.js
 - **Empty state.** A month with no bookings says so in the toolbar.
 - **A line marks the current time** in today's column and moves every minute.
 - **Grid lines** are drawn every 30 minutes; times snap to 15 minutes. The hour column labels every hour from 09:00
-  to 18:00, with a little space above the first row and below the last.
+  to 18:00. The 09:00 label sits across the grid's top edge, reaching into the borderless top-left header cell;
+  a little space below the last row holds the 18:00 label.
 - **Bookings** show the time range in 11px above the title in 14px. Bookings of 30 minutes or less show only the
   title and keep the time for screen readers. A title wraps onto as many lines as the booking's height allows, with
   Russian hyphenation; only when it still doesn't fit is it cut with an ellipsis, and hovering it then shows the full
@@ -120,7 +121,8 @@ Sizes come from the font size and the layout, not from the screen. A cell never 
 
 ### Interactions
 
-- **Hovering an empty slot** with a mouse shows a dimmed grey line where a click would start the booking. It appears
+- **Hovering an empty slot** with a mouse shows a light grey line where a click would start the booking, and the
+  slot's background fades in over 0.15 s. It appears
   only on bookable time and disappears over bookings. It is pure CSS: every bookable day gets a background event
   holding a column of 15-minute slot elements, each drawing the line on `:hover`. The same slot elements take the
   click, so they also decide the new booking's start.

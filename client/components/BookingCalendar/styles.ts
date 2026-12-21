@@ -3,7 +3,7 @@ import { WORKDAY_END_MINUTES } from '@/shared/constants'
 import { toTime } from '@/shared/time'
 import { createStyles } from 'antd-style'
 
-const GRID_PADDING = '0.75rem'
+const BOTTOM_LABEL_SPACE = '0.75rem'
 const WORKDAY_END = toTime(WORKDAY_END_MINUTES)
 
 export const useStyles = createStyles(({ token, css }) => ({
@@ -31,11 +31,16 @@ export const useStyles = createStyles(({ token, css }) => ({
         }
 
         .ec-body {
-            padding-block: ${GRID_PADDING};
+            padding-block-end: ${BOTTOM_LABEL_SPACE};
+        }
+
+        .ec-header .ec-sidebar {
+            border-block-end-color: transparent;
         }
 
         .ec-body .ec-sidebar {
             position: sticky;
+            z-index: 3;
             overflow: visible;
 
             .ec-slot.ec-hidden {
@@ -129,8 +134,14 @@ export const useStyles = createStyles(({ token, css }) => ({
         position: relative;
         flex: 1;
         cursor: pointer;
+        background-color: transparent;
+        transition: background-color 0.15s;
 
         @media (hover: hover) {
+            &:hover {
+                background-color: ${token.colorFillQuaternary};
+            }
+
             &:hover::before {
                 content: '';
                 position: absolute;
@@ -138,7 +149,7 @@ export const useStyles = createStyles(({ token, css }) => ({
                 top: -1px;
                 height: 2px;
                 border-radius: 1px;
-                background: ${token.colorTextQuaternary};
+                background: ${token.colorBorder};
             }
         }
     `,
