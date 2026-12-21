@@ -1,0 +1,165 @@
+'use client'
+
+import { toApiError } from '@/client/api/api-error'
+import { BookingCalendar } from '@/client/components/BookingCalendar/BookingCalendar'
+import { BookingFormModal } from '@/client/components/BookingForm/BookingFormModal'
+import type { BookingFormRequest, BookingFormValues } from '@/client/components/BookingForm/types'
+import { getFirstFreeValues, getSlotValues, isSlotBookable } from '@/client/components/BookingPage/booking-defaults'
+import { BookingToolbar } from '@/client/components/BookingPage/BookingToolbar'
+import { useBookingMutations } from '@/client/hooks/useBookingMutations'
+import { bookingsQueryOptions, useBookings } from '@/client/hooks/useBookings'
+import { useNow } from '@/client/hooks/useNow'
+import { getRuleViolations } from '@/shared/booking-rules'
+import { getMonthRange, getMonthStart, isDateString } from '@/shared/time'
+import type { Booking, BookingInput, LocalDateTime } from '@/shared/types'
+import { usePrefetchQuery } from '@tanstack/react-query'
+import { Alert, Button } from 'antd'
+import { useState } from 'react'
+
+interface IProps {
+    now: LocalDateTime
+}
+
+type BookingTimes = Omit<BookingInput, 'title'>
+
+const DATE_PARAM = 'date'
+
+const readUrlDate = () => {
+    const date = new URLSearchParams(window.location.search).get(DATE_PARAM)
+
+    return date && isDateString(date) ? date : null
+}
+
+const writeUrlDate = (date: string) => {
+    const url = new URL(window.location.href)
+    url.searchParams.set(DATE_PARAM, date)
+    window.history.replaceState(null, '', url)
+}
+
+const toFormValues = (booking: Booking): BookingFormValues => ({
+    date: booking.date,
+    start: booking.start,
+    end: booking.end,
+    title: booking.title ?? '',
+})
+
+const applyPendingMoves = (bookings: Booking[], moves: Record<string, BookingTimes>) =>
+    bookings.map((booking) => (moves[booking.id] ? { ...booking, ...moves[booking.id] } : booking))
+
+const BookingScreen = ({ now }: IProps) => {
+    const [selectedDate, setSelectedDate] = useState(() => readUrlDate() ?? now.date)
+    const [formRequest, setFormRequest] = useState<BookingFormRequest | null>(null)
+    const [pendingMoves, setPendingMoves] = useState<Record<string, BookingTimes>>({})
+
+    const range = getMonthRange(selectedDate)
+    const { bookings, isLoading, loadError, refreshError, refetch } = useBookings(range)
+    usePrefetchQuery(bookingsQueryOptions(getMonthRange(getMonthStart(selectedDate, -1))))
+    usePrefetchQuery(bookingsQueryOptions(getMonthRange(getMonthStart(selectedDate, 1))))
+    const { updateMutation } = useBookingMutations()
+
+    const shownBookings = applyPendingMoves(bookings, pendingMoves)
+    const isEmpty = !isLoading && !loadError && bookings.length === 0
+
+    const openForm = (request: Omit<BookingFormRequest, 'key'>) => setFormRequest({ ...request, key: Date.now() })
+
+    const handleDateChange = (date: string) => {
+        setSelectedDate(date)
+        writeUrlDate(date)
+    }
+
+    const handleMonthChange = (offset: number) => {
+        const monthStart = getMonthStart(selectedDate, offset)
+
+        handleDateChange(monthStart === getMonthStart(now.date) ? now.date : monthStart)
+    }
+
+    const handleSlotClick = (date: string, start: string) => {
+        if (isSlotBookable(date, start, now)) {
+            openForm({ mode: 'create', values: getSlotValues(date, start) })
+        }
+    }
+
+    const handleBookingClick = (booking: Booking) =>
+        openForm({ mode: 'edit', values: toFormValues(booking), original: booking })
+
+    const canDrop = (booking: Booking, times: BookingTimes) =>
+        getRuleViolations({ ...times, title: booking.title }, { now, bookings: shownBookings, original: booking })
+            .length === 0
+
+    const clearPendingMove = (id: string) =>
+        setPendingMoves((moves) => Object.fromEntries(Object.entries(moves).filter(([key]) => key !== id)))
+
+    const handleBookingDrop = async (booking: Booking, times: BookingTimes) => {
+        const input = { ...times, title: booking.title }
+
+        setPendingMoves((moves) => ({ ...moves, [booking.id]: times }))
+
+        try {
+            await updateMutation.mutateAsync({ id: booking.id, input })
+        } catch (error) {
+            openForm({
+                mode: 'edit',
+                values: { ...times, title: booking.title ?? '' },
+                original: booking,
+                error: toApiError(error),
+            })
+        } finally {
+            clearPendingMove(booking.id)
+        }
+    }
+
+    return (
+        <main className="d-flex flex-column flex-grow-1 gap-2 p-2" style={{ minHeight: 0 }}>
+            <BookingToolbar
+                selectedDate={selectedDate}
+                today={now.date}
+                isEmpty={isEmpty}
+                onDateChange={handleDateChange}
+                onMonthChange={handleMonthChange}
+                onCreate={() => openForm({ mode: 'create', values: getFirstFreeValues(now, bookings) })}
+            />
+            {loadError ? (
+                <Alert
+                    type="error"
+                    role="alert"
+                    title="Не удалось загрузить бронирования"
+                    action={
+                        <Button size="small" onClick={refetch}>
+                            Повторить
+                        </Button>
+                    }
+                />
+            ) : null}
+            {refreshError ? (
+                <Alert type="warning" title="Не удалось обновить бронирования, показаны последние загруженные" />
+            ) : null}
+            <BookingCalendar
+                range={range}
+                bookings={shownBookings}
+                now={now}
+                isLoading={isLoading}
+                savingIds={Object.keys(pendingMoves)}
+                scrollDate={selectedDate}
+                onSlotClick={handleSlotClick}
+                onBookingClick={handleBookingClick}
+                onBookingDrop={(booking, times) => void handleBookingDrop(booking, times)}
+                canDrop={canDrop}
+            />
+            {formRequest ? (
+                <BookingFormModal
+                    key={formRequest.key}
+                    request={formRequest}
+                    now={now}
+                    bookings={bookings}
+                    onClose={() => setFormRequest(null)}
+                />
+            ) : null}
+        </main>
+    )
+}
+
+export function BookingPage() {
+    const now = useNow()
+
+    return now ? <BookingScreen now={now} /> : null
+}
