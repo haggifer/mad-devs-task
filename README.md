@@ -130,7 +130,10 @@ Sizes come from the font size and the layout, not from the screen. A cell never 
 - **Click an empty slot** in an available day to open the create form. The start is the clicked 15-minute slot and the
   end is one hour later, cut at 18:00.
 - **The form** asks for the title first, then the date, start and end. Start and end use antd time pickers in
-  15-minute steps, limited to the working day. Changing the start moves the end with it, keeping the duration.
+  15-minute steps, limited to the working day; their lists show every option at once and don't scroll when one is
+  picked. Up and down arrows inside each picker move it by one 15-minute step. Changing the start moves the end with
+  it, keeping the duration. The form checks the rules as values change: a broken rule shows under its field at once
+  and «Сохранить» stays disabled until it is fixed.
 - **Click a booking** to open the edit form. A finished booking opens no form: a notification says it can't be
   changed.
 - **Drag a booking** to move it, in 15-minute steps, to another time or another day; its duration stays the same. On a
