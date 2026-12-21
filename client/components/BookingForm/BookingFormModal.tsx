@@ -2,13 +2,17 @@
 
 import { ApiErrorKind, toApiError, type ApiError } from '@/client/api/api-error'
 import { getSaveErrorMessage, getViolationMessage } from '@/client/components/BookingForm/messages'
+import { useStyles } from '@/client/components/BookingForm/styles'
 import {
     END_DISABLED_TIME,
+    END_LIMITS,
     fromPickerValue,
     shiftEnd,
     START_DISABLED_TIME,
+    START_LIMITS,
     toPickerValue,
 } from '@/client/components/BookingForm/time-options'
+import { TimeStepper } from '@/client/components/BookingForm/TimeStepper'
 import type { BookingFormMode, BookingFormRequest, BookingFormValues } from '@/client/components/BookingForm/types'
 import { ConflictSwitch } from '@/client/components/ConflictSwitch'
 import { useBookingMutations } from '@/client/hooks/useBookingMutations'
@@ -34,7 +38,6 @@ const DISPLAY_DATE_FORMAT = 'dd, D MMMM YYYY'
 const TITLES: Record<BookingFormMode, string> = { create: 'Новая бронь', edit: 'Бронь' }
 const SCHEDULE_FIELDS: Array<keyof BookingFormValues> = ['date', 'start', 'end']
 const TIME_PICKER_PROPS = {
-    className: 'w-100',
     format: 'HH:mm',
     minuteStep: TIME_STEP_MINUTES,
     hideDisabledOptions: true,
@@ -51,6 +54,7 @@ const applyViolations = (error: ApiError, setError: UseFormSetError<BookingFormV
 
 export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
     const { notification } = App.useApp()
+    const { styles, cx } = useStyles()
     const formId = useId()
     const [mode, setMode] = useState(request.mode)
     const [serverError, setServerError] = useState<ApiError | null>(request.error ?? null)
@@ -279,8 +283,18 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
                                 >
                                     <TimePicker
                                         {...TIME_PICKER_PROPS}
+                                        className={cx('w-100', styles.timeInput)}
+                                        classNames={{ popup: { root: styles.timePopup } }}
                                         id={`${formId}-start`}
                                         disabledTime={START_DISABLED_TIME}
+                                        suffix={
+                                            <TimeStepper
+                                                value={field.value}
+                                                limits={START_LIMITS}
+                                                label="Начало"
+                                                onStep={(value) => handleStartChange(value, field.onChange)}
+                                            />
+                                        }
                                         value={toPickerValue(field.value)}
                                         onChange={(value) => handleStartChange(fromPickerValue(value), field.onChange)}
                                         onBlur={field.onBlur}
@@ -301,8 +315,18 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
                                 >
                                     <TimePicker
                                         {...TIME_PICKER_PROPS}
+                                        className={cx('w-100', styles.timeInput)}
+                                        classNames={{ popup: { root: styles.timePopup } }}
                                         id={`${formId}-end`}
                                         disabledTime={END_DISABLED_TIME}
+                                        suffix={
+                                            <TimeStepper
+                                                value={field.value}
+                                                limits={END_LIMITS}
+                                                label="Окончание"
+                                                onStep={(value) => handleScheduleChange(value, field.onChange)}
+                                            />
+                                        }
                                         value={toPickerValue(field.value)}
                                         onChange={(value) =>
                                             handleScheduleChange(fromPickerValue(value), field.onChange)

@@ -100,6 +100,22 @@ describe('BookingFormModal', () => {
         await vi.waitFor(() => expect(onClose).toHaveBeenCalled())
     })
 
+    it('steps the start by 15 minutes and moves the end with it', async () => {
+        const { user } = renderForm({
+            mode: 'create',
+            values: { date: '2026-12-22', start: '12:00', end: '13:00', title: '' },
+        })
+
+        await user.click(screen.getByRole('button', { name: 'Начало: на 15 минут позже' }))
+
+        expect(screen.getByLabelText('Начало')).toHaveValue('12:15')
+        expect(screen.getByLabelText('Окончание')).toHaveValue('13:15')
+
+        await user.click(screen.getByRole('button', { name: 'Окончание: на 15 минут раньше' }))
+
+        expect(screen.getByLabelText('Окончание')).toHaveValue('13:00')
+    })
+
     it('refuses to save a booking that has already finished', async () => {
         const finished: Booking = { id: 'old', date: '2026-12-18', start: '09:00', end: '10:00' }
 
