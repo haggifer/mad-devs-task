@@ -98,11 +98,23 @@ const placeDay = (date: string, durations: number[], random: Random): Booking[] 
     })
 }
 
+// Map.groupBy would do this, but Safari before 17.4 lacks it and Next adds no polyfill.
+const groupByWeek = (dates: string[]) => {
+    const weeks = new Map<string, string[]>()
+
+    for (const date of dates) {
+        const weekStart = getWeekStart(date)
+        weeks.set(weekStart, [...(weeks.get(weekStart) ?? []), date])
+    }
+
+    return [...weeks.values()]
+}
+
 export const generateSampleBookings = (today: string, random: Random = Math.random): Booking[] => {
     const dates = Array.from({ length: DAYS_BEFORE + DAYS_AFTER + 1 }, (_, index) =>
         addDays(today, index - DAYS_BEFORE),
     ).filter((date) => !isWeekend(date))
-    const weeks = [...Map.groupBy(dates, getWeekStart).values()]
+    const weeks = groupByWeek(dates)
 
     return weeks
         .flatMap((weekDates) => planWeek(weekDates, random))
