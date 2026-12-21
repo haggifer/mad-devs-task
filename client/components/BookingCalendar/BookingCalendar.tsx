@@ -48,6 +48,10 @@ const DAY_HEADER_FORMAT: Intl.DateTimeFormatOptions = { weekday: 'short', day: '
 const COLUMN_WIDTH = 'clamp(6rem, calc((100cqw - 3.5rem) / 7), 12rem)'
 const HEADER_TOOLBAR = { start: '', center: '', end: '' }
 
+const SHORT_EVENT_MS = 30 * 60_000
+
+const isShortEvent = (event: Calendar.Event) => event.end.getTime() - event.start.getTime() <= SHORT_EVENT_MS
+
 const scrollToDate = (container: HTMLElement, dates: string[], date: string) => {
     const main = container.querySelector<HTMLElement>('.ec-main')
     const day = container.querySelectorAll<HTMLElement>('.ec-body .ec-day')[dates.indexOf(date)]
@@ -114,9 +118,18 @@ export function BookingCalendar({
             return null
         }
 
+        if (isShortEvent(event)) {
+            return (
+                <div className={styles.eventBody}>
+                    <span className="visually-hidden">{timeText}</span>
+                    <span className={styles.eventTitle}>{String(event.title)}</span>
+                </div>
+            )
+        }
+
         return (
             <div className={styles.eventBody}>
-                <span>
+                <span className={styles.eventTime}>
                     {timeText} {event.extendedProps.isSaving ? <Spin size="small" /> : null}
                 </span>
                 <span className={styles.eventTitle}>{String(event.title)}</span>

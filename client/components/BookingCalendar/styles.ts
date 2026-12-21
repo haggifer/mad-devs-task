@@ -69,7 +69,11 @@ export const useStyles = createStyles(({ token, css }) => ({
         overflow: hidden;
         line-height: 1.2;
     `,
+    eventTime: css`
+        font-size: ${token.fontSizeSM}px;
+    `,
     eventTitle: css`
+        font-size: ${token.fontSize}px;
         font-weight: 600;
         overflow: hidden;
         text-overflow: ellipsis;
