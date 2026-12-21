@@ -14,6 +14,10 @@ export const useStyles = createStyles(({ token, css }) => ({
             }
         }
     `,
+    timeField: css`
+        flex: 1 1 0;
+        min-width: 0;
+    `,
     timeInput: css`
         .ant-picker-suffix {
             align-self: stretch;

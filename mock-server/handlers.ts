@@ -30,6 +30,7 @@ interface SaveRequest {
 
 const BOOKINGS_PATH = '/api/bookings'
 const BOOKING_PATH = '/api/bookings/:id'
+const OVERLAP_VIOLATIONS = new Set([RuleViolation.StartOverlap, RuleViolation.EndOverlap])
 
 const respondWithError = (status: number, body: ApiErrorBody) => HttpResponse.json(body, { status })
 
@@ -90,7 +91,7 @@ export const createBookingHandlers = ({ repository, getNow, random, latencyMs }:
             bookings: repository.listDate(input.date),
             original,
         })
-        const ruleViolations = violations.filter((violation) => violation !== RuleViolation.Overlap)
+        const ruleViolations = violations.filter((violation) => !OVERLAP_VIOLATIONS.has(violation))
 
         if (ruleViolations.length) {
             return respondWithError(422, {

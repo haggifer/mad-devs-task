@@ -70,7 +70,8 @@ Each case shows a message under the field at once, and «Сохранить» is
 1. End 15 minutes after start: «Бронь не может быть короче 30 минут».
 2. Range over 2 hours (10:45–13:15): «Бронь не может быть длиннее 2 часов».
 3. End before or equal to start: «Окончание должно быть позже начала».
-4. Overlap with a visible booking: «Это время уже занято другой бронью».
+4. Overlap with a visible booking: «Уже занято» under the field that falls into it: under «Начало» when the start
+   does, under «Окончание» when the end does or the range covers the booking, under both when both do.
 5. A start in the passed part of today: «Нельзя бронировать прошедшее время».
 6. Weekends and past dates can't be picked in the date picker.
 7. Exactly 30 minutes, exactly 2 hours, 09:00 start, 18:00 end and touching bookings (11:00–12:00 after 10:00–11:00)

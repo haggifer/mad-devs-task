@@ -45,6 +45,17 @@ describe('createBookingFormSchema', () => {
         ])
     })
 
+    it('reports a taken start and a taken end on their own fields', () => {
+        const bookings = [{ id: 'a', date: '2026-12-22', start: '10:00', end: '12:00' }]
+        const schema = createBookingFormSchema({ now: NOW, bookings })
+        const result = schema.safeParse({ date: '2026-12-22', start: '10:30', end: '11:00', title: '' })
+
+        expect(result.error?.issues).toEqual([
+            expect.objectContaining({ path: ['start'], message: RuleViolation.StartOverlap }),
+            expect.objectContaining({ path: ['end'], message: RuleViolation.EndOverlap }),
+        ])
+    })
+
     it('accepts a valid booking', () => {
         const schema = createBookingFormSchema({ now: NOW, bookings: [] })
 

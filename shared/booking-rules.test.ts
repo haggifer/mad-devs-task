@@ -89,9 +89,31 @@ describe('getRuleViolations', () => {
     it('rejects overlapping bookings on the same date only', () => {
         const bookings = [createBooking({ start: '10:00', end: '11:00' })]
 
-        expect(check(createInput({ start: '10:45', end: '11:30' }), bookings)).toEqual([RuleViolation.Overlap])
-        expect(check(createInput({ start: '09:30', end: '11:30' }), bookings)).toEqual([RuleViolation.Overlap])
         expect(check(createInput({ date: '2026-12-23', start: '10:00', end: '11:00' }), bookings)).toEqual([])
+    })
+
+    it.each([
+        ['10:45', '11:30', [RuleViolation.StartOverlap]],
+        ['10:00', '11:30', [RuleViolation.StartOverlap]],
+        ['09:30', '10:30', [RuleViolation.EndOverlap]],
+        ['09:30', '11:30', [RuleViolation.EndOverlap]],
+        ['10:15', '10:45', [RuleViolation.StartOverlap, RuleViolation.EndOverlap]],
+    ])('reports which end of %s–%s is taken by 10:00–11:00', (start, end, violations) => {
+        const bookings = [createBooking({ start: '10:00', end: '11:00' })]
+
+        expect(check(createInput({ start, end }), bookings)).toEqual(violations)
+    })
+
+    it('reports both ends when each falls into a different booking', () => {
+        const bookings = [
+            createBooking({ id: 'a', start: '10:00', end: '11:00' }),
+            createBooking({ id: 'b', start: '12:00', end: '13:00' }),
+        ]
+
+        expect(check(createInput({ start: '10:30', end: '12:30' }), bookings)).toEqual([
+            RuleViolation.StartOverlap,
+            RuleViolation.EndOverlap,
+        ])
     })
 
     it('does not let an edited booking conflict with itself', () => {

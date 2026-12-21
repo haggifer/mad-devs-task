@@ -275,7 +275,7 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
                             name="start"
                             render={({ field, fieldState }) => (
                                 <Form.Item
-                                    className="flex-grow-1"
+                                    className={styles.timeField}
                                     label="Начало"
                                     htmlFor={`${formId}-start`}
                                     validateStatus={fieldState.error ? 'error' : undefined}
@@ -307,7 +307,7 @@ export function BookingFormModal({ request, now, bookings, onClose }: IProps) {
                             name="end"
                             render={({ field, fieldState }) => (
                                 <Form.Item
-                                    className="flex-grow-1"
+                                    className={styles.timeField}
                                     label="Окончание"
                                     htmlFor={`${formId}-end`}
                                     validateStatus={fieldState.error ? 'error' : undefined}

@@ -12,10 +12,11 @@ const VIOLATION_FIELDS: Record<RuleViolation, BookingField> = {
     [RuleViolation.OffStep]: 'start',
     [RuleViolation.OutsideWorkday]: 'start',
     [RuleViolation.InPast]: 'start',
-    [RuleViolation.Overlap]: 'start',
+    [RuleViolation.StartOverlap]: 'start',
     [RuleViolation.StartNotBeforeEnd]: 'end',
     [RuleViolation.TooShort]: 'end',
     [RuleViolation.TooLong]: 'end',
+    [RuleViolation.EndOverlap]: 'end',
 }
 
 const titleSchema = z

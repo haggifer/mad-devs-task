@@ -33,6 +33,13 @@ const hasStartChanged = (input: BookingInput, original?: Booking) =>
 export const isOverlapping = (a: TimeSpan, b: TimeSpan) =>
     a.date === b.date && toMinutes(a.start) < toMinutes(b.end) && toMinutes(b.start) < toMinutes(a.end)
 
+const isStartTaken = (input: BookingInput, other: TimeSpan) =>
+    isOverlapping(other, input) && toMinutes(input.start) >= toMinutes(other.start)
+
+const isEndTaken = (input: BookingInput, other: TimeSpan) =>
+    isOverlapping(other, input) &&
+    (toMinutes(input.start) < toMinutes(other.start) || toMinutes(input.end) <= toMinutes(other.end))
+
 export const isBookingFinished = (booking: TimeSpan, now: LocalDateTime) =>
     booking.date < now.date || (booking.date === now.date && toMinutes(booking.end) <= now.minutes)
 
@@ -77,7 +84,8 @@ export const getRuleViolations = (input: BookingInput, context: RuleContext): Ru
         ...getDurationViolations(start, end),
         ...(isWeekend(input.date) ? [RuleViolation.Weekend] : []),
         ...(isInPast(input, context) ? [RuleViolation.InPast] : []),
-        ...(others.some((booking) => isOverlapping(booking, input)) ? [RuleViolation.Overlap] : []),
+        ...(others.some((booking) => isStartTaken(input, booking)) ? [RuleViolation.StartOverlap] : []),
+        ...(others.some((booking) => isEndTaken(input, booking)) ? [RuleViolation.EndOverlap] : []),
     ]
 }
 

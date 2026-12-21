@@ -12,7 +12,8 @@ export const VIOLATION_MESSAGES: Record<RuleViolation, string> = {
     [RuleViolation.Weekend]: 'В выходные переговорная не бронируется',
     [RuleViolation.InPast]: 'Нельзя бронировать прошедшее время',
     [RuleViolation.Finished]: 'Завершённую бронь нельзя изменить',
-    [RuleViolation.Overlap]: 'Это время уже занято другой бронью',
+    [RuleViolation.StartOverlap]: 'Уже занято',
+    [RuleViolation.EndOverlap]: 'Уже занято',
 }
 
 export const getViolationMessage = (value: string) =>

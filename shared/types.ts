@@ -33,7 +33,8 @@ export enum RuleViolation {
     Weekend = 'WEEKEND',
     InPast = 'IN_PAST',
     Finished = 'FINISHED',
-    Overlap = 'OVERLAP',
+    StartOverlap = 'START_OVERLAP',
+    EndOverlap = 'END_OVERLAP',
 }
 
 export enum ApiErrorCode {

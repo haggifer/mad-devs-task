@@ -21,6 +21,8 @@ const renderForm = (request: Omit<BookingFormRequest, 'key'>, bookings: Booking[
     return { ...result, onClose }
 }
 
+const getFieldLabel = (element: HTMLElement) => element.closest('.ant-form-item')?.querySelector('label')?.textContent
+
 afterEach(() => useDemoStore.setState({ isConflictForced: false }))
 
 describe('BookingFormModal', () => {
@@ -42,6 +44,20 @@ describe('BookingFormModal', () => {
         renderForm({ mode: 'create', values: { date: '2026-12-22', start, end, title: '' } })
 
         expect(await screen.findByText(message)).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: 'Сохранить' })).toBeDisabled()
+    })
+
+    it.each([
+        ['10:30', '11:30', ['Начало']],
+        ['09:30', '10:30', ['Окончание']],
+        ['10:15', '10:45', ['Начало', 'Окончание']],
+    ])('shows a taken %s–%s under the field that is taken', async (start, end, takenFields) => {
+        renderForm({ mode: 'create', values: { date: '2026-12-22', start, end, title: '' } }, [EXISTING])
+
+        const messages = await screen.findAllByText('Уже занято')
+        const fields = messages.map((message) => getFieldLabel(message))
+
+        expect(fields).toEqual(takenFields)
         expect(screen.getByRole('button', { name: 'Сохранить' })).toBeDisabled()
     })
 
