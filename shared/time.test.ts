@@ -3,6 +3,7 @@ import {
     ceilToStep,
     getMonthRange,
     getMonthStart,
+    getWeekStart,
     isDateString,
     isTimeString,
     isWeekend,
@@ -49,6 +50,14 @@ describe('addDays', () => {
         expect(addDays('2026-12-31', 1)).toBe('2027-01-01')
         expect(addDays('2026-03-01', -1)).toBe('2026-02-28')
         expect(addDays('2026-12-21', 0)).toBe('2026-12-21')
+    })
+})
+
+describe('getWeekStart', () => {
+    it('returns the Monday of the same week', () => {
+        expect(getWeekStart('2026-12-21')).toBe('2026-12-21')
+        expect(getWeekStart('2026-12-27')).toBe('2026-12-21')
+        expect(getWeekStart('2027-01-01')).toBe('2026-12-28')
     })
 })
 

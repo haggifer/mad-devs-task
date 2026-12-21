@@ -38,6 +38,8 @@ export const isDateString = (value: string) => {
 export const addDays = (date: string, days: number) =>
     fromUtcDate(new Date(toUtcDate(date).getTime() + days * MS_PER_DAY))
 
+export const getWeekStart = (date: string) => addDays(date, -getMondayBasedWeekday(date))
+
 export const isWeekend = (date: string) => getMondayBasedWeekday(date) >= 5
 
 export const toDateString = (value: Date) =>
