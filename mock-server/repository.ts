@@ -1,4 +1,6 @@
+import { isDateString, isTimeString } from '@/shared/time'
 import type { Booking, BookingInput, DateRange } from '@/shared/types'
+import { z } from 'zod'
 
 interface RepositoryOptions {
     storage: Storage
@@ -17,6 +19,16 @@ export interface BookingRepository {
 
 const STORAGE_KEY = 'mad-devs-task:bookings'
 
+const storedBookingsSchema = z.array(
+    z.object({
+        id: z.string(),
+        date: z.string().refine(isDateString),
+        start: z.string().refine(isTimeString),
+        end: z.string().refine(isTimeString),
+        title: z.string().optional(),
+    }),
+)
+
 const compareBookings = (a: Booking, b: Booking) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start)
 
 const parseStored = (raw: string | null): Booking[] | null => {
@@ -25,9 +37,9 @@ const parseStored = (raw: string | null): Booking[] | null => {
     }
 
     try {
-        const parsed: unknown = JSON.parse(raw)
+        const parsed = storedBookingsSchema.safeParse(JSON.parse(raw))
 
-        return Array.isArray(parsed) ? (parsed as Booking[]) : null
+        return parsed.success ? parsed.data : null
     } catch {
         return null
     }

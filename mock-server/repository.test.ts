@@ -45,8 +45,14 @@ describe('createBookingRepository', () => {
         expect(reloaded.get('b')).toBeUndefined()
     })
 
-    it('reseeds when the stored data is unreadable', () => {
-        localStorage.setItem('mad-devs-task:bookings', '{broken')
+    it.each([
+        ['unreadable JSON', '{broken'],
+        ['not a list', '{}'],
+        ['an empty row', '[null]'],
+        ['a row without a start', '[{"id":"x","date":"2026-12-22","end":"10:00"}]'],
+        ['a row with an impossible date', '[{"id":"x","date":"2026-02-30","start":"09:00","end":"10:00"}]'],
+    ])('reseeds when the stored data is %s', (_, stored) => {
+        localStorage.setItem('mad-devs-task:bookings', stored)
 
         expect(createRepository().get('a')).toEqual(SEED[1])
     })
