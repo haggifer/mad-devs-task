@@ -2,6 +2,7 @@ import {
     CalendarEventKind,
     getCalendarEvents,
     getTitleRows,
+    isTimeInline,
     toBookingTimes,
     toCalendarDate,
 } from '@/client/components/BookingCalendar/calendar-events'
@@ -69,9 +70,9 @@ describe('getTitleRows', () => {
         expect(getTitleRows(45, 22)).toBe(1)
     })
 
-    it('gives short bookings the whole height, at least one line', () => {
+    it('gives a 30-minute booking one title line, stacked or beside the time', () => {
+        expect(getTitleRows(30, 40)).toBe(1)
         expect(getTitleRows(30, 22)).toBe(1)
-        expect(getTitleRows(30, 40)).toBe(2)
     })
 })
 
@@ -82,5 +83,15 @@ describe('toBookingTimes', () => {
             start: '09:15',
             end: '10:45',
         })
+    })
+})
+
+describe('isTimeInline', () => {
+    it('puts the time beside the title only when the time and one title line do not fit stacked', () => {
+        expect(isTimeInline(30, 22)).toBe(true)
+        expect(isTimeInline(30, 35)).toBe(true)
+        expect(isTimeInline(30, 36)).toBe(false)
+        expect(isTimeInline(45, 22)).toBe(true)
+        expect(isTimeInline(60, 22)).toBe(false)
     })
 })

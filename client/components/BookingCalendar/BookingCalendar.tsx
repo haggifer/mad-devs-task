@@ -5,7 +5,7 @@ import {
     getCalendarEvents,
     getEventBooking,
     getTitleRows,
-    SHORT_BOOKING_MINUTES,
+    isTimeInline,
     toBookingTimes,
 } from '@/client/components/BookingCalendar/calendar-events'
 import { useStyles } from '@/client/components/BookingCalendar/styles'
@@ -146,17 +146,8 @@ export function BookingCalendar({
             </Typography.Paragraph>
         )
 
-        if (durationMinutes <= SHORT_BOOKING_MINUTES) {
-            return (
-                <div className={styles.eventBody}>
-                    <span className="visually-hidden">{timeText}</span>
-                    {title}
-                </div>
-            )
-        }
-
         return (
-            <div className={styles.eventBody}>
+            <div className={cx(styles.eventBody, isTimeInline(durationMinutes, slotHeight) && styles.inlineEventBody)}>
                 <span className={styles.eventTime}>{timeText}</span>
                 {title}
             </div>

@@ -97,8 +97,9 @@ public/         mockServiceWorker.js
 - **Grid lines** are drawn every 30 minutes; times snap to 15 minutes. The hour column labels every hour from 09:00
   to 18:00. The 09:00 label sits across the grid's top edge, reaching into the borderless top-left header cell;
   a little space below the last row holds the 18:00 label.
-- **Bookings** show the time range in 11px above the title in 14px. Bookings of 30 minutes or less show only the
-  title and keep the time for screen readers. A title wraps onto as many lines as the booking's height allows, with
+- **Bookings** show the time range in 11px above the title in 14px. A booking too short for the time and one title
+  line stacked (30 minutes at small row heights, 45 minutes at the smallest) shows them on one line, time first,
+  with the title cut by an ellipsis. A title wraps onto as many lines as the booking's height allows, with
   Russian hyphenation; only when it still doesn't fit is it cut with an ellipsis, and hovering it then shows the full
   title in a tooltip below. Untitled bookings show «Без названия» in a lighter italic.
 

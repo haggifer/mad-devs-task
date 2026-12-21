@@ -18,7 +18,6 @@ interface CalendarEventsInput {
 }
 
 export const UNTITLED_BOOKING = 'Без названия'
-export const SHORT_BOOKING_MINUTES = 30
 export const BOOKING_TEXT = {
     titleSize: 14,
     timeSize: 11,
@@ -31,11 +30,16 @@ export const BOOKING_TEXT = {
 const TITLE_LINE_HEIGHT = BOOKING_TEXT.titleSize * BOOKING_TEXT.lineHeight
 const TIME_BLOCK_HEIGHT = BOOKING_TEXT.timeSize * BOOKING_TEXT.lineHeight + BOOKING_TEXT.gap
 
-export const getTitleRows = (durationMinutes: number, slotHeight: number) => {
-    const height = (durationMinutes / BOOKING_TEXT.slotMinutes) * slotHeight - BOOKING_TEXT.padding
-    const timeHeight = durationMinutes <= SHORT_BOOKING_MINUTES ? 0 : TIME_BLOCK_HEIGHT
+const getContentHeight = (durationMinutes: number, slotHeight: number) =>
+    (durationMinutes / BOOKING_TEXT.slotMinutes) * slotHeight - BOOKING_TEXT.padding
 
-    return Math.max(1, Math.floor((height - timeHeight) / TITLE_LINE_HEIGHT))
+export const isTimeInline = (durationMinutes: number, slotHeight: number) =>
+    getContentHeight(durationMinutes, slotHeight) < TIME_BLOCK_HEIGHT + TITLE_LINE_HEIGHT
+
+export const getTitleRows = (durationMinutes: number, slotHeight: number) => {
+    const height = getContentHeight(durationMinutes, slotHeight)
+
+    return isTimeInline(durationMinutes, slotHeight) ? 1 : Math.floor((height - TIME_BLOCK_HEIGHT) / TITLE_LINE_HEIGHT)
 }
 
 const WORKDAY_START = toTime(WORKDAY_START_MINUTES)

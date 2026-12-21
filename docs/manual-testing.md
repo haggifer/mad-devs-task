@@ -46,7 +46,8 @@ For each size, the nine hours are visible without vertical scrolling (portrait):
 
 ## 5. Booking display
 
-1. Bookings show an 11px time above a 14px title; 30-minute bookings show only the title.
+1. Bookings show an 11px time above a 14px title, 30-minute ones included. When the window is so short that a
+   booking can't fit both stacked, its time and title share one line, time first.
 2. A long title wraps onto as many lines as fit, hyphenated in Russian; a title that still doesn't fit ends with an
    ellipsis, and hovering it shows the full title in a tooltip below. Titles that fit show no tooltip.
 3. Untitled bookings show «Без названия» in a lighter italic.
