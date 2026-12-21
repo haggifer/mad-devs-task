@@ -47,7 +47,6 @@
         "prettier": "^3.10.3",
         "prettier-plugin-organize-imports": "^4.3.0",
         "typescript": "^5",
-        "vite-tsconfig-paths": "^6.1.1",
         "vitest": "^5.1.2"
     },
     "packageManager": "pnpm@11.20.0",
