@@ -136,7 +136,8 @@ Sizes come from the font size and the layout, not from the screen. A cell never 
   `GET /api/bookings?from=YYYY-MM-DD&to=YYYY-MM-DD` (both inclusive), so a month's range loads in one request instead
   of 35–42.
 - **Bookings load by displayed range.** Opening a month loads its whole range in one request; until it arrives, its
-  days show the loading state. The previous and next months are fetched ahead, so moving to them is usually instant.
+  working days show the loading state. Nothing loads while scrolling within the month. The previous and next months
+  are fetched ahead, so moving to them is usually instant.
 - **Polling keeps the grid fresh.** Every 60 seconds the range on screen is fetched again. Polling pauses while the
   tab is hidden and catches up when the tab regains focus or the connection returns. A month opened again is fetched
   again if its data is older than 60 seconds.
@@ -204,7 +205,7 @@ submitting and maps the API's violations back onto the form fields.
   rename it. The end must stay after the current time, and every other rule still applies.
 - **Moving a booking.** Editing or dragging can change the date and the times. Every rule is checked again.
 - **Title.** Optional, at most 100 characters. A title of spaces only is saved as empty. Bookings without a title are
-  shown as «Без названия».
+  shown as «Без названия» in a lighter italic, so they stand apart from real titles.
 - **Deleting.** The user confirms before a booking is deleted.
 - **Interface.** Russian, 24-hour clock, weeks start on Monday.
 
@@ -240,10 +241,10 @@ submitting and maps the API's violations back onto the form fields.
 - **Storage.** Bookings are stored in the browser's `localStorage` and survive reloads. A production app would keep
   them on a real server.
 - **Sample data.** On the first load, when nothing is stored yet, the app generates sample bookings relative to the
-  user's current date: every working day from one week before today to two weeks after it gets 0 to 2 bookings,
-  about one a day on average. Most last 30 to 60 minutes, some 90 minutes; each week has only one or two 2-hour
-  bookings. Together a day's bookings take at most half of the working day. Every sample booking satisfies all the
-  rules above.
+  user's current date: every working day from one week before today to two weeks after it has 3 hours booked, split
+  into 3 to 5 bookings. Each week has one or two 2-hour bookings, and every week with at least three working days in
+  that range has bookings of every allowed length: 30, 45, 60, 90 and 120 minutes. Every sample booking satisfies all
+  the rules above.
 - **Latency.** The mock API answers after 400 ms, so loading and saving states are visible.
 
 ## Open questions
